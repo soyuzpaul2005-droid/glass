@@ -25,7 +25,7 @@ export function GlassUpload({ label, hint, onFiles, accept, multiple = true, nam
   // Moving over a child counts as leaving the parent, so remember what was entered last.
   const entered = useRef<EventTarget | null>(null)
   const [over, setOver] = useState(false)
-  const near = useSpring(over ? 1 : 0, { stiffness: 260, damping: 17 })
+  const near = useSpring(over ? 1 : 0, { stiffness: 260, damping: 30 })
 
   const canvas = useGlass({
     follows: [near],

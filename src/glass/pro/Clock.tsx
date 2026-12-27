@@ -29,7 +29,7 @@ export function GlassClock({ label = 'Clock', zone, size = 216, className }: Gla
   const [start] = useState(() => read(zone))
   const [day, setDay] = useState(start.day)
   const [minute, setMinute] = useState(Math.floor(start.seconds / 60))
-  const [hand] = useState(() => new Spring(start.seconds, { stiffness: 1100, damping: 34, precision: 0.002 }))
+  const [hand] = useState(() => new Spring(start.seconds, { stiffness: 1100, damping: 61, precision: 0.002 }))
 
   useEffect(() => {
     let timer = 0

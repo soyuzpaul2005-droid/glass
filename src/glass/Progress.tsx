@@ -8,7 +8,7 @@ const wall = 6
 
 /** Ink rising through a glass tube. It leans forward when it speeds up. */
 export function GlassProgress({ label, value, max = 100, className }: GlassProgressProps) {
-  const at = useSpring(clamp(value / max), { stiffness: 80, damping: 13, precision: 0.0005 })
+  const at = useSpring(clamp(value / max), { stiffness: 80, damping: 16, precision: 0.0005 })
 
   const canvas = useGlass({
     follows: [at],

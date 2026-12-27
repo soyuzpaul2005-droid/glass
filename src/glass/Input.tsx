@@ -24,9 +24,9 @@ function caretOf(input: HTMLInputElement) {
 /** A text field in a bar of glass. The glass ripples where you type. */
 export function GlassInput({ label, icon, className, ...props }: GlassInputProps) {
   const field = useRef<HTMLInputElement>(null)
-  const focus = useSpring(0, { stiffness: 260, damping: 22 })
+  const focus = useSpring(0, { stiffness: 260, damping: 30 })
   const caret = useSpring(24, { stiffness: 900, damping: 56, precision: 0.1 })
-  const ripple = useSpring(0, { stiffness: 380, damping: 15 })
+  const ripple = useSpring(0, { stiffness: 380, damping: 36 })
 
   const canvas = useGlass({
     follows: [focus, caret, ripple],

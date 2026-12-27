@@ -20,7 +20,7 @@ const cell = 48
 /** Toggles that swell when they are on. Two in a row run together. */
 export function GlassToolbar({ label, tools, value, onChange, className }: GlassToolbarProps) {
   const host = useRef<HTMLDivElement>(null)
-  const swells = useSprings(tools.map(({ id }) => (value.includes(id) ? 1 : 0)), { stiffness: 420, damping: 17 })
+  const swells = useSprings(tools.map(({ id }) => (value.includes(id) ? 1 : 0)), { stiffness: 420, damping: 38 })
 
   const canvas = useGlass({
     follows: swells,

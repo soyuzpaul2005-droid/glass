@@ -41,7 +41,7 @@ export function GlassTable<Row extends Record<string, string | number>>({ label,
   }, [rows, sort])
 
   const now = Math.max(sorted.indexOf(active), 0)
-  const at = useSpring(now, { stiffness: 420, damping: 32 })
+  const at = useSpring(now, { stiffness: 420, damping: 38 })
   const material = materialFor?.(sorted[now]) ?? {}
   const ior = useSpring(material.ior ?? 1.5, { stiffness: 200, damping: 26 })
 

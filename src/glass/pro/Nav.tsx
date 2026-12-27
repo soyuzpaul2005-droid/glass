@@ -25,7 +25,7 @@ export type GlassNavProps = {
 
 const bar = 56
 const drop = 14
-const motion = { stiffness: 280, damping: 26, precision: 0.1 }
+const motion = { stiffness: 280, damping: 31, precision: 0.1 }
 
 /** A site's menu bar. Panels pour out of it, and flow into each other as you move along. */
 export function GlassNav({ label, items, action, defaultOpen = -1, className }: GlassNavProps) {
@@ -36,7 +36,7 @@ export function GlassNav({ label, items, action, defaultOpen = -1, className }: 
   const layer = useRef<HTMLDivElement>(null)
   const timer = useRef(0)
   const [open, setOpen] = useState(defaultOpen)
-  const pour = useSpring(open >= 0 ? 1 : 0, { stiffness: 230, damping: 21 })
+  const pour = useSpring(open >= 0 ? 1 : 0, { stiffness: 230, damping: 28 })
   const [[x, width, height]] = useState(() => [new Spring(0, motion), new Spring(200, motion), new Spring(120, motion)])
   useEffect(
     () => () => {

@@ -27,8 +27,8 @@ export function GlassChart({ label, unit, data, max, marks = [], height = 210, c
   const peak = data.reduce((best, { value }, i) => (value > data[best].value ? i : best), 0)
   const [over, setOver] = useState(-1)
   const active = over < 0 ? peak : over
-  const levels = useSprings(data.map(({ value }) => clamp(value / max)), { stiffness: 120, damping: 14 })
-  const lifts = useSprings(data.map((_, i) => (i === over ? 1 : 0)), { stiffness: 420, damping: 24 })
+  const levels = useSprings(data.map(({ value }) => clamp(value / max)), { stiffness: 120, damping: 20 })
+  const lifts = useSprings(data.map((_, i) => (i === over ? 1 : 0)), { stiffness: 420, damping: 38 })
   const levelOf = (share: number) => mix(height - wall, tube / 2, clamp(share))
   /** Which names fit under a narrow chart. */
   const every = data.length > 6 ? Math.ceil(data.length / 4) : 1

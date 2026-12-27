@@ -39,7 +39,7 @@ export function GlassAvatars({ label, people, max = 6, size = 64, onSelect, clas
   const shown = people.length > max ? people.slice(0, max - 1) : people
   const rest = people.slice(shown.length)
   const discs = [...shown.map((person) => ({ ...person, letters: lettersOf(person.name) })), ...(rest.length ? [{ name: rest.map(({ name }) => name).join(', '), src: undefined, letters: `+${rest.length}` }] : [])]
-  const lifts = useSprings(discs.map((_, i) => (i === over ? 1 : 0)), { stiffness: 420, damping: 19 })
+  const lifts = useSprings(discs.map((_, i) => (i === over ? 1 : 0)), { stiffness: 420, damping: 38 })
   const pictureOf = usePictures(discs.flatMap(({ src }) => src ?? []))
 
   const step = size * 0.85

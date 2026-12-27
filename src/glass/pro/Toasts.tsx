@@ -32,7 +32,7 @@ function Item({ toast, place, seconds, onDismiss }: { toast: Toast; place: numbe
   const [leaving, setLeaving] = useState(false)
   const [held, setHeld] = useState(false)
   const here = useSpring(0, { stiffness: 260, damping: leaving ? 28 : 19, precision: 0.004 })
-  const slot = useSpring(place, { stiffness: 260, damping: 24 })
+  const slot = useSpring(place, { stiffness: 260, damping: 30 })
   useEffect(() => void (dismiss.current = onDismiss))
   useEffect(() => here.to(leaving ? 0 : 1), [here, leaving])
   useEffect(() => here.listen(() => here.goal === 0 && here.value < 0.03 && dismiss.current()), [here])

@@ -24,8 +24,8 @@ const first = Math.PI * 0.75
 export function GlassDial({ label, value, onChange, min = 0, max = 100, step = 1, className }: GlassDialProps) {
   const host = useRef<HTMLDivElement>(null)
   const drag = useRef<{ angle: number; raw: number } | null>(null)
-  const at = useSpring((value - min) / (max - min), { stiffness: 420, damping: 32 })
-  const hold = useSpring(0, { stiffness: 420, damping: 24 })
+  const at = useSpring((value - min) / (max - min), { stiffness: 420, damping: 38 })
+  const hold = useSpring(0, { stiffness: 420, damping: 38 })
 
   const canvas = useGlass({
     follows: [at, hold],

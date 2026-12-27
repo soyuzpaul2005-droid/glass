@@ -22,7 +22,7 @@ export function GlassDialog({ open, onClose, title, children, actions, className
   const id = useId()
   const host = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(open)
-  const lower = useSpring(open ? 1 : 0, { stiffness: 230, damping: 22 })
+  const lower = useSpring(open ? 1 : 0, { stiffness: 230, damping: 28 })
 
   const canvas = useGlass({
     follows: [lower],

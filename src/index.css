@@ -7,15 +7,22 @@
   --color-muted: #595959;
   --color-ground: #e4e4e4;
   --color-tile: #ededed;
+  --color-line: #cfcfcf;
 }
 
 @layer base {
   html {
+    /* Shadows of glass may reach past the edge, the page may not. */
+    overflow-x: clip;
     color-scheme: light;
     forced-color-adjust: none;
-    scroll-behavior: smooth;
-    /* What gets the focus never ends up behind the sound button. */
-    scroll-padding-bottom: 5rem;
+    --header: 5.5rem;
+    /* Nothing you jump to ends up behind the header. */
+    scroll-padding-top: var(--header);
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
   }
   body {
     background: var(--color-ground);
@@ -42,10 +49,26 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@layer components {
+  .reveal {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .reveal[data-hidden] {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+/* Going from page to page fades instead of flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {

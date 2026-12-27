@@ -17,8 +17,9 @@ let began = 0
 function run(now: number) {
   const seconds = Math.min(Math.max(now - last, 0) / 1000, 1 / 24)
   last = now
-  began = performance.now()
   for (const item of moving) if (!item.step(seconds)) moving.delete(item)
+  // Counted from here, so that at least one thing that waits gets drawn in every frame.
+  began = performance.now()
 
   const batch = [...waiting]
   waiting.clear()

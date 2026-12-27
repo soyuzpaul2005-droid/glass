@@ -13,8 +13,8 @@ export type GlassSwitchProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & 
 export function GlassSwitch({ label, checked, defaultChecked = false, className, ...props }: GlassSwitchProps) {
   const [own, setOwn] = useState(defaultChecked)
   const on = checked ?? own
-  const slide = useSpring(on ? 1 : 0, { stiffness: 300, damping: 21 })
-  const press = useSpring(0, { stiffness: 500, damping: 26 })
+  const slide = useSpring(on ? 1 : 0, { stiffness: 300, damping: 32 })
+  const press = useSpring(0, { stiffness: 500, damping: 41 })
 
   const canvas = useGlass({
     follows: [slide, press],

@@ -1,23 +1,24 @@
+import { useLayoutEffect } from 'react'
+import { Footer } from './Footer'
 import { Free } from './Free'
+import { Header } from './Header'
 import { Hero } from './Hero'
 import { Icons } from './Icons'
-import { Launch } from './Launch'
-import { Pricing } from './Pricing'
 import { Pro } from './Pro'
-import { SoundToggle } from './SoundToggle'
+import { openAtHash } from './scroll'
 
 export function App() {
+  useLayoutEffect(openAtHash, [])
   return (
     <>
+      <Header page="home" />
       <main>
         <Hero />
-        <Launch />
         <Free />
         <Pro />
         <Icons />
-        <Pricing />
       </main>
-      <SoundToggle />
+      <Footer />
     </>
   )
 }

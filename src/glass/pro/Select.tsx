@@ -26,9 +26,9 @@ export function GlassSelect<T extends string>({ label, options, value, onChange,
   const chosen = Math.max(options.indexOf(value), 0)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(chosen)
-  const unroll = useSpring(open ? 1 : 0, { stiffness: 320, damping: 27 })
-  const anchor = useSpring(chosen, { stiffness: 320, damping: 32 })
-  const at = useSpring(open ? active : chosen, { stiffness: 460, damping: 32 })
+  const unroll = useSpring(open ? 1 : 0, { stiffness: 320, damping: 33 })
+  const anchor = useSpring(chosen, { stiffness: 320, damping: 33 })
+  const at = useSpring(open ? active : chosen, { stiffness: 460, damping: 39 })
   const hidden = () => -anchor.value * row * (1 - unroll.value)
 
   useLayoutEffect(() => {

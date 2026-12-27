@@ -20,7 +20,7 @@ export function GlassDock({ label, items, className }: GlassDockProps) {
   const host = useRef<HTMLElement>(null)
   const icons = useRef<(HTMLSpanElement | null)[]>([])
   const [active, setActive] = useState(-1)
-  const [swells] = useState(() => items.map(() => new Spring(0, { stiffness: 340, damping: 24 })))
+  const [swells] = useState(() => items.map(() => new Spring(0, { stiffness: 340, damping: 34 })))
   useEffect(() => () => swells.forEach(stop), [swells])
 
   useLayoutEffect(() => {

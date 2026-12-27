@@ -18,9 +18,9 @@ const height = 50
 
 /** Counts up and down. The side you press swells and the number rolls by. */
 export function GlassStepper({ label, value, onChange, min = 0, max = 99, className }: GlassStepperProps) {
-  const less = useSpring(0, { stiffness: 480, damping: 15 })
-  const more = useSpring(0, { stiffness: 480, damping: 15 })
-  const roll = useSpring(value, { stiffness: 320, damping: 26 })
+  const less = useSpring(0, { stiffness: 480, damping: 40 })
+  const more = useSpring(0, { stiffness: 480, damping: 40 })
+  const roll = useSpring(value, { stiffness: 320, damping: 33 })
   const host = useRef<HTMLDivElement>(null)
   const timer = useRef(0)
   const repeated = useRef(false)

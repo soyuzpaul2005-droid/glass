@@ -42,7 +42,7 @@ export function GlassCalendar({ label, value, onChange, className }: GlassCalend
   })
   const kept = useRef(spans.map(() => ({ left: 0, right: 1 })))
   spans.forEach((span, i) => span && (kept.current[i] = span))
-  const feel = { stiffness: 380, damping: 28 }
+  const feel = { stiffness: 380, damping: 36 }
   const lefts = useSprings(kept.current.map(({ left }) => left), feel)
   const rights = useSprings(kept.current.map(({ right }) => right), feel)
   const heres = useSprings(spans.map((span) => (span ? 1 : 0)), feel)

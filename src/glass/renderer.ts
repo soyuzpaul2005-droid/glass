@@ -66,6 +66,7 @@ class Renderer {
   readonly canvas = document.createElement('canvas')
   private gl: WebGL2RenderingContext
   private built!: Record<Kind, WebGLProgram>
+  private background: { COMPLETION_STATUS_KHR: number } | null = null
   private programs: Partial<Record<Kind, Program>> = {}
   private textures = new Map<HTMLCanvasElement, { texture: WebGLTexture; version: number }>()
   private molds = new Map<readonly Part[], WebGLTexture>()
@@ -93,8 +94,8 @@ class Renderer {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
     gl.enableVertexAttribArray(0)
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    this.background = gl.getExtension('KHR_parallel_shader_compile')
     this.built = { boxes: this.build('boxes'), mold: this.build('mold') }
-    this.programOf('boxes')
   }
 
   /** Hands a program to the driver, which can compile it while the page goes on. */
@@ -110,6 +111,15 @@ class Renderer {
     gl.bindAttribLocation(program, 0, 'corner')
     gl.linkProgram(program)
     return program
+  }
+
+  /** False while the driver is still compiling. Drawing then would freeze the page until it is done. */
+  isReady(kind: Kind) {
+    if (this.programs[kind]) return true
+    const { gl, background } = this
+    if (background && !gl.isContextLost() && !gl.getProgramParameter(this.built[kind], background.COMPLETION_STATUS_KHR)) return false
+    this.programOf(kind)
+    return true
   }
 
   /** Asking how a program came out means waiting for it, so that only happens when it is needed. */
@@ -164,6 +174,18 @@ class Renderer {
     const known = this.textures.get(canvas)
     if (known) this.gl.deleteTexture(known.texture)
     this.textures.delete(canvas)
+  }
+
+  /** Drivers finish a program on its first draw, which takes long enough to stall a scroll. This gets it over with. */
+  warmUp() {
+    if (!this.isReady('mold')) return void window.setTimeout(() => this.warmUp(), 100)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    // Without a context there is nothing to upload.
+    canvas.getContext('2d')
+    const dot: Shape = { parts: [{ d: 'M24 24h.1', line: 20 }], x: 4, y: 4, width: 8, height: 8, rise: 1 }
+    this.draw({ width: 8, height: 8, dpr: 1, offset: [0, 0], origin: [0, 0], paper: { canvas, width: 1, height: 1, version: 1 }, shapes: [dot], material: defaultMaterial, light: [0, 0, 1] })
+    this.release(canvas)
   }
 
   /** Draws the glass onto this.canvas, top left. Copy it out before the next draw. */
@@ -262,13 +284,30 @@ const onRestored = new Set<() => void>()
 export function getRenderer() {
   if (shared === undefined) {
     try {
-      shared = new Renderer(() => onRestored.forEach((redraw) => redraw()))
+      const renderer = new Renderer(() => onRestored.forEach((redraw) => redraw()))
+      shared = renderer
+      // Safari can't tell when it is idle.
+      if (window.requestIdleCallback) window.requestIdleCallback(() => renderer.warmUp())
+      else window.setTimeout(() => renderer.warmUp(), 300)
     } catch (error) {
       console.warn('Glass falls back to a flat look:', error)
       shared = null
     }
   }
   return shared
+}
+
+/** Whether glass of these shapes can be drawn right now. Without WebGL it always can, in the flat look. */
+export function canDraw(shapes: readonly Shape[]) {
+  const renderer = getRenderer()
+  if (!renderer) return true
+  try {
+    return (!shapes.some(({ parts }) => parts) || renderer.isReady('mold')) && (shapes.every(({ parts }) => parts) || renderer.isReady('boxes'))
+  } catch (error) {
+    console.warn('Glass falls back to a flat look:', error)
+    shared = null
+    return true
+  }
 }
 
 export function whenRestored(redraw: () => void) {

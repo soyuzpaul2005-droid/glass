@@ -25,10 +25,10 @@ export function GlassCode({ label, value, onChange, onComplete, length = 6, name
   const field = useRef<HTMLInputElement>(null)
   const slots = Array.from({ length }, (_, i) => i)
   const full = value.length === length
-  const swells = useSprings(slots.map((i) => (i < value.length ? 1 : 0)), { stiffness: 420, damping: 15 })
-  const melt = useSpring(full ? 1 : 0, { stiffness: 170, damping: 17 })
-  const focus = useSpring(0, { stiffness: 320, damping: 24 })
-  const caret = useSpring(Math.min(value.length, length - 1), { stiffness: 520, damping: 34 })
+  const swells = useSprings(slots.map((i) => (i < value.length ? 1 : 0)), { stiffness: 420, damping: 38 })
+  const melt = useSpring(full ? 1 : 0, { stiffness: 170, damping: 24 })
+  const focus = useSpring(0, { stiffness: 320, damping: 33 })
+  const caret = useSpring(Math.min(value.length, length - 1), { stiffness: 520, damping: 42 })
 
   const canvas = useGlass({
     follows: [...swells, melt, focus, caret],

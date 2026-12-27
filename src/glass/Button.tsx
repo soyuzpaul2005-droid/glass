@@ -1,21 +1,38 @@
-import type { ComponentProps, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
+import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useGlass } from './glass'
 import { play } from './sound'
 import { useSpring } from './spring'
 import { chain, cn } from './util'
 
-type Own = { className?: string; children: ReactNode }
+const tints = { clear: '', smoke: '#3d3d3d', black: '#050505' }
+
+type Own = {
+  className?: string
+  /** The colour of the glass. */
+  tone?: keyof typeof tints
+  children: ReactNode
+}
 
 export type GlassButtonProps = Own &
   (({ href: string } & Omit<ComponentProps<'a'>, keyof Own | 'href'>) | ({ href?: undefined } & Omit<ComponentProps<'button'>, keyof Own>))
 
 /** A capsule of glass that sinks when you press it. With `href` it is a link. */
-export function GlassButton({ className, children, ...props }: GlassButtonProps) {
-  const press = useSpring(0, { stiffness: 700, damping: 26 })
-  const lift = useSpring(0, { stiffness: 260, damping: 22 })
+export function GlassButton({ className, tone = 'clear', children, ...props }: GlassButtonProps) {
+  const press = useSpring(0, { stiffness: 700, damping: 49 })
+  const lift = useSpring(0, { stiffness: 260, damping: 30 })
 
   const canvas = useGlass({
     follows: [press, lift],
+    paint:
+      tone === 'clear'
+        ? undefined
+        : (ctx, { width, height }) => {
+            const [w, h] = [width - press.value * 4 - 1, height - press.value * 3 - 1]
+            ctx.fillStyle = tints[tone]
+            ctx.beginPath()
+            ctx.roundRect((width - w) / 2, (height - h) / 2, w, h, h / 2)
+            ctx.fill()
+          },
     frame: ({ width, height }) => ({
       shapes: [
         {
@@ -36,10 +53,7 @@ export function GlassButton({ className, children, ...props }: GlassButtonProps)
       lift.to(0)
       press.to(0)
     },
-    onPointerDown: (event: PointerEvent) => {
-      press.to(1)
-      play('tap', { force: 0.35, from: event.currentTarget })
-    },
+    onPointerDown: () => press.to(1),
     onPointerUp: () => press.to(0),
     onPointerCancel: () => press.to(0),
     onKeyDown: (event: KeyboardEvent) => (event.key === ' ' || event.key === 'Enter') && press.to(1),
@@ -56,6 +70,7 @@ export function GlassButton({ className, children, ...props }: GlassButtonProps)
     className: cn(
       'relative inline-flex shrink-0 items-center justify-center rounded-full font-medium tracking-[-0.015em] whitespace-nowrap select-none [:where(&)]:h-12 [:where(&)]:px-6.5 [:where(&)]:text-base',
       'outline-offset-4 disabled:opacity-45',
+      tone !== 'clear' && 'text-white',
       className,
     ),
   }

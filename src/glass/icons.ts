@@ -6,16 +6,16 @@ export type Drawing = { glass: Part[]; ink: Part[] }
 const n = (value: number) => String(Math.round(value * 100) / 100)
 const fill = (d: string, grow?: number): Part => ({ d, grow })
 const line = (d: string, width = 4): Part => ({ d, line: width })
-const round = (x: number, y: number, r: number) => `M${n(x - r)} ${n(y)}a${r} ${r} 0 1 0 ${n(r * 2)} 0a${r} ${r} 0 1 0 ${n(-r * 2)} 0Z`
-const box = (x: number, y: number, w: number, h: number, r: number) =>
+export const round = (x: number, y: number, r: number) => `M${n(x - r)} ${n(y)}a${r} ${r} 0 1 0 ${n(r * 2)} 0a${r} ${r} 0 1 0 ${n(-r * 2)} 0Z`
+export const box = (x: number, y: number, w: number, h: number, r: number) =>
   `M${n(x + r)} ${y}h${n(w - r * 2)}a${r} ${r} 0 0 1 ${r} ${r}v${n(h - r * 2)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(r * 2 - w)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(r * 2 - h)}a${r} ${r} 0 0 1 ${r} ${-r}Z`
-const star = (x: number, y: number, outer: number, inner: number) =>
+export const star = (x: number, y: number, outer: number, inner: number) =>
   `M${Array.from({ length: 10 }, (_, i) => {
     const r = i % 2 ? inner : outer
     const angle = (i / 5) * Math.PI - Math.PI / 2
     return `${n(x + Math.cos(angle) * r)} ${n(y + Math.sin(angle) * r)}`
   }).join('L')}Z`
-const spark = (x: number, y: number, r: number) => {
+export const spark = (x: number, y: number, r: number) => {
   const [a, b] = [n(r * 0.16), n(r * 0.84)]
   const s = n(r)
   return `M${n(x)} ${n(y - r)}c${a} ${n(r * 0.62)} ${n(r * 0.38)} ${b} ${s} ${s}c${n(-r * 0.62)} ${a} ${n(-r * 0.84)} ${n(r * 0.38)} ${n(-r)} ${s}c${n(-r * 0.16)} ${n(-r * 0.62)} ${n(-r * 0.38)} ${n(-r * 0.84)} ${n(-r)} ${n(-r)}c${n(r * 0.62)} ${n(-r * 0.16)} ${n(r * 0.84)} ${n(-r * 0.38)} ${s} ${n(-r)}Z`

@@ -15,7 +15,7 @@ const bar = 24
 const height = 276
 const hang = 34
 
-/** Seven glass bars on strings. Brush across them. */
+/** Seven glass bars on strings. Brush across them to swing them, click one to ring it. */
 export function GlassChimes({ label, className }: GlassChimesProps) {
   const host = useRef<HTMLDivElement>(null)
   const last = useRef<{ x: number; time: number } | null>(null)
@@ -44,9 +44,9 @@ export function GlassChimes({ label, className }: GlassChimesProps) {
     }),
   })
 
-  function strike(i: number, speed: number) {
+  function strike(i: number, speed: number, asked = false) {
     swings[i].kick(clamp(speed, -1, 1) * 110)
-    play('ring', { pitch: notes[i], force: clamp(0.25 + Math.abs(speed) * 0.45), from: host.current })
+    play('ring', { pitch: notes[i], force: clamp(0.25 + Math.abs(speed) * 0.45), from: host.current, asked })
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -83,7 +83,7 @@ export function GlassChimes({ label, className }: GlassChimesProps) {
           aria-label={`Bar ${i + 1}`}
           className="absolute rounded-full outline-offset-3"
           style={{ left: `calc(${((i + 0.5) / notes.length) * 100}% - ${bar / 2}px)`, top: hang, width: bar, height: lengths[i] }}
-          onClick={() => strike(i, i < notes.length / 2 ? 0.55 : -0.55)}
+          onClick={() => strike(i, i < notes.length / 2 ? 0.55 : -0.55, true)}
         />
       ))}
     </div>

@@ -17,8 +17,8 @@ export type GlassSliderProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 
 
 /** A drop of glass on a line. It swells while you hold it. */
 export function GlassSlider({ label, value, onChange, min = 0, max = 100, step = 1, className, ...props }: GlassSliderProps) {
-  const at = useSpring((value - min) / (max - min), { stiffness: 900, damping: 48, precision: 0.0005 })
-  const hold = useSpring(0, { stiffness: 420, damping: 22 })
+  const at = useSpring((value - min) / (max - min), { stiffness: 900, damping: 55, precision: 0.0005 })
+  const hold = useSpring(0, { stiffness: 420, damping: 38 })
   const centre = (width: number) => mix(thumb / 2, width - thumb / 2, at.value)
 
   const canvas = useGlass({

@@ -20,8 +20,8 @@ const high = 36
 export function GlassTooltip({ label, icon, defaultOpen = false, className, ...props }: GlassTooltipProps) {
   const text = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(defaultOpen)
-  const show = useSpring(open ? 1 : 0, { stiffness: 210, damping: 18 })
-  const press = useSpring(0, { stiffness: 600, damping: 26 })
+  const show = useSpring(open ? 1 : 0, { stiffness: 210, damping: 27 })
+  const press = useSpring(0, { stiffness: 600, damping: 45 })
 
   const canvas = useGlass({
     follows: [show, press],

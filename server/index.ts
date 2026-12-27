@@ -58,7 +58,7 @@ if (production) {
     process.exit(1)
   }
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }))
-  app.use(express.static(dist))
+  app.use(express.static(dist, { extensions: ['html'] }))
 } else {
   const { createServer: createVite } = await import('vite')
   const vite = await createVite({

@@ -29,7 +29,7 @@ export function GlassSequencer({ label, value, onChange, pace = 0.26, className 
   const latest = useRef(value)
   const [playing, setPlaying] = useState(false)
   const [focus, setFocus] = useState(0)
-  const [drops] = useState(() => value.flatMap((line) => [...line].map((mark) => new Spring(mark === 'x' ? 1 : 0, { stiffness: 420, damping: 18 }))))
+  const [drops] = useState(() => value.flatMap((line) => [...line].map((mark) => new Spring(mark === 'x' ? 1 : 0, { stiffness: 420, damping: 38 }))))
   const [head] = useState(() => new Spring(-1))
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export function GlassSequencer({ label, value, onChange, pace = 0.26, className 
           const x = next % steps
           latest.current.forEach((line, y) => {
             if (line[x] !== 'x') return
-            play('ring', { pitch: notes[y % notes.length], force: 0.4, delay: Math.max((next - at) * pace, 0), from: host.current })
+            play('ring', { pitch: notes[y % notes.length], force: 0.4, delay: Math.max((next - at) * pace, 0), from: host.current, asked: true })
             drops[y * steps + x].kick(5)
           })
         }

@@ -31,7 +31,7 @@ export function GlassMenu({ label, items, defaultOpen = false, className }: Glas
   const [open, setOpen] = useState(defaultOpen)
   const touched = useRef(false)
   const handBack = useRef(false)
-  const pour = useSpring(open ? 1 : 0, { stiffness: 290, damping: 20 })
+  const pour = useSpring(open ? 1 : 0, { stiffness: 290, damping: 31 })
   const height = items.length * row + pad * 2
 
   const canvas = useGlass({

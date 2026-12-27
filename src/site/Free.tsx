@@ -8,26 +8,23 @@ import { GlassProgress } from '../glass/Progress'
 import { GlassRadio } from '../glass/Radio'
 import { GlassSlider } from '../glass/Slider'
 import { whenSeen } from '../glass/seen'
-import { useSound } from '../glass/sound'
 import { GlassSpinner } from '../glass/Spinner'
 import { GlassStepper } from '../glass/Stepper'
 import { GlassSwitch } from '../glass/Switch'
 import { GlassTabs } from '../glass/Tabs'
 import { GlassTags } from '../glass/Tags'
 import { GlassTooltip } from '../glass/Tooltip'
-import { free } from './catalog'
 import { Cell } from './Cell'
-import { Say } from './numbers'
 import { Heading, Tiles } from './Section'
 
 // Each demo keeps its own state, so using one never redraws the others.
 
-function SoundSwitch() {
-  const [on, setOn] = useSound()
+function Notifications() {
+  const [on, setOn] = useState(true)
   return (
     <div className="flex items-center gap-4 font-medium tracking-[-0.015em]">
-      <span aria-hidden>Sound</span>
-      <GlassSwitch label="Sound on this page" checked={on} onChange={(event) => setOn(event.target.checked)} />
+      <span aria-hidden>Notifications</span>
+      <GlassSwitch label="Notifications" checked={on} onChange={(event) => setOn(event.target.checked)} />
     </div>
   )
 }
@@ -92,7 +89,7 @@ function Kinds() {
     <div className="grid w-full max-w-[250px] justify-items-center gap-4">
       <GlassTags label="Kinds of glass" tags={tags} onRemove={(tag) => setTags((now) => now.filter((other) => other !== tag))} className="min-h-22 justify-center" />
       <button type="button" className={`rounded-md px-2 py-1 text-[15px] text-muted transition-opacity hover:text-ink ${tags.length < kinds.length ? '' : 'invisible opacity-0'}`} onClick={() => setTags(kinds)}>
-        Put them back
+        Reset
       </button>
     </div>
   )
@@ -107,12 +104,12 @@ const steps = [
 export function Free() {
   return (
     <>
-      <Heading id="free" title={`${Say(free.length)} are free`}>
-        Copy a command, run it in your project, and the source is yours to change.
+      <Heading id="free" title="Free components">
+        Install with one command. The source is yours to edit.
       </Heading>
       <Tiles label="Free components">
         <Cell id="button" stage="flex-col gap-5">
-          <GlassButton>Press me</GlassButton>
+          <GlassButton>Continue</GlassButton>
           <GlassButton>
             <Icon name="upload" className="size-6" />
             Upload
@@ -122,7 +119,7 @@ export function Free() {
           <GlassInput label="Example input" icon="search" placeholder="Type something" className="max-w-[270px]" />
         </Cell>
         <Cell id="switch">
-          <SoundSwitch />
+          <Notifications />
         </Cell>
         <Cell id="checkbox">
           <div className="grid gap-4">

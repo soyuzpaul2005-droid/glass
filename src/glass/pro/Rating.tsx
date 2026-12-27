@@ -24,8 +24,8 @@ export function GlassRating({ label, value, onChange, count = 5, size = 48, clas
   const [over, setOver] = useState(0)
   const shown = over || value
   const stars = Array.from({ length: count }, (_, i) => i)
-  const fills = useSprings(stars.map((i) => (i < shown ? 1 : 0)), { stiffness: 420, damping: 18 })
-  const lifts = useSprings(stars.map((i) => (i === over - 1 ? 1 : 0)), { stiffness: 420, damping: 18 })
+  const fills = useSprings(stars.map((i) => (i < shown ? 1 : 0)), { stiffness: 420, damping: 38 })
+  const lifts = useSprings(stars.map((i) => (i === over - 1 ? 1 : 0)), { stiffness: 420, damping: 38 })
 
   const canvas = useGlass({
     follows: [...fills, ...lifts],

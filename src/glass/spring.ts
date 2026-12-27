@@ -18,7 +18,7 @@ export class Spring implements Moving {
   private precision: number
   private listeners = new Set<() => void>()
 
-  constructor(value: number, { stiffness = 420, damping = 30, precision = 0.001 }: SpringOptions = {}) {
+  constructor(value: number, { stiffness = 420, damping = 38, precision = 0.001 }: SpringOptions = {}) {
     this.value = value
     this.goal = value
     this.stiffness = stiffness

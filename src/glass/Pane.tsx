@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useGlass } from './glass'
 import type { Material } from './renderer'
 import { play } from './sound'
@@ -15,25 +15,36 @@ export type GlassPaneProps = {
   material?: Partial<Material>
   /** Where its centre starts, from 0 to 1 across and down the parent. */
   start?: [number, number]
+  /** Glide after the mouse while it is over the parent, without having to be dragged. */
+  follow?: boolean
+  /**
+   * Cut the glass out of the middle of a piece this many times as large. The rim, where glass
+   * bends the hardest, is left out, so what is behind it stays readable.
+   */
+  cut?: number
   className?: string
+  /** Lies on top of the glass, such as a frame. */
+  children?: ReactNode
 }
 
-const glide = { stiffness: 480, damping: 36, precision: 0.0001 }
+const trail = { stiffness: 170, damping: 26, precision: 0.0001 }
+const glide = { stiffness: 480, damping: 40, precision: 0.0001 }
 
 /** A loose piece of glass. Drag it, or move it with the arrow keys. */
-export function GlassPane({ label, width, height, radius, bevel, rise, material, start = [0.5, 0.5], className }: GlassPaneProps) {
+export function GlassPane({ label, width, height, radius, bevel, rise, material, start = [0.5, 0.5], follow = false, cut = 1, className, children }: GlassPaneProps) {
   const host = useRef<HTMLButtonElement>(null)
   const grip = useRef<{ x: number; y: number; moved: boolean } | null>(null)
-  const [x] = useState(() => new Spring(start[0], glide))
-  const [y] = useState(() => new Spring(start[1], glide))
-  const hold = useSpring(0, { stiffness: 300, damping: 24 })
+  const [x] = useState(() => new Spring(start[0], follow ? trail : glide))
+  const [y] = useState(() => new Spring(start[1], follow ? trail : glide))
+  const hold = useSpring(0, { stiffness: 300, damping: 32 })
 
   const canvas = useGlass({
     follows: [x, y, hold],
-    bleed: 110,
+    bleed: cut > 1 ? 0 : 110,
     frame: (size) => ({
-      shapes: [{ x: size.width / 2, y: size.height / 2, width, height, radius, bevel, rise }],
+      shapes: [{ x: size.width / 2, y: size.height / 2, width: width * cut, height: height * cut, radius: radius && radius * cut, bevel: bevel && bevel * cut, rise }],
       material: { ...material, gap: (material?.gap ?? 20) * (1 + hold.value * 0.25) },
+      lean: 1,
     }),
   })
 
@@ -67,12 +78,27 @@ export function GlassPane({ label, width, height, radius, bevel, rise, material,
     y.to(keep(top, height / 2, area.clientHeight))
   }
 
+  const chase = useRef((_: globalThis.PointerEvent) => {})
+  useLayoutEffect(() => {
+    chase.current = (event) => {
+      if (event.pointerType !== 'mouse' || grip.current) return
+      const box = host.current!.parentElement!.getBoundingClientRect()
+      moveTo(event.clientX - box.left, event.clientY - box.top)
+    }
+  })
+  useLayoutEffect(() => {
+    if (!follow) return
+    const area = host.current!.parentElement!
+    const onMove = (event: globalThis.PointerEvent) => chase.current(event)
+    area.addEventListener('pointermove', onMove, { passive: true })
+    return () => area.removeEventListener('pointermove', onMove)
+  }, [follow])
+
   function onPointerDown(event: PointerEvent) {
     const box = host.current!.getBoundingClientRect()
     host.current!.setPointerCapture(event.pointerId)
     grip.current = { x: event.clientX - box.left - width / 2, y: event.clientY - box.top - height / 2, moved: false }
     hold.to(1)
-    play('tap', { pitch: voice * 0.8, force: 0.3, from: host.current })
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -83,9 +109,7 @@ export function GlassPane({ label, width, height, radius, bevel, rise, material,
   }
 
   function release() {
-    // Set down with a knock, or, if it never moved, struck so it rings.
-    if (grip.current?.moved) play('thud', { pitch: voice, force: 0.5, from: host.current })
-    else if (grip.current) play('ring', { pitch: voice, force: 0.6, from: host.current })
+    if (grip.current) play('thud', { pitch: voice, force: 0.4, from: host.current })
     grip.current = null
     hold.to(0)
   }
@@ -113,7 +137,8 @@ export function GlassPane({ label, width, height, radius, bevel, rise, material,
       onPointerCancel={release}
       onKeyDown={onKeyDown}
     >
-      {canvas}
+      {cut > 1 ? <span className="absolute inset-0 overflow-hidden rounded-[inherit]">{canvas}</span> : canvas}
+      {children}
     </button>
   )
 }

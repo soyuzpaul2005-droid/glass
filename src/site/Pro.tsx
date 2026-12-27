@@ -29,34 +29,31 @@ import { GlassToasts, type Toast } from '../glass/pro/Toasts'
 import { GlassToolbar } from '../glass/pro/Toolbar'
 import { GlassUpload } from '../glass/pro/Upload'
 import { whenSeen } from '../glass/seen'
-import { play, useSound } from '../glass/sound'
 import { cn } from '../glass/util'
-import { prices, pro } from './catalog'
+import { prices } from './catalog'
 import { Cell } from './Cell'
-import { Say } from './numbers'
+import { glideTo } from './scroll'
 import { Heading, Tiles } from './Section'
 import { skyline } from './skyline'
 import { recordGymnopedie } from './tune'
 
 // Each demo keeps its own state, so using one never redraws the others.
 
-const goTo = (id: string) => () => document.getElementById(id)?.scrollIntoView()
+const goTo = (id: string) => () => glideTo(id)
 
 function Commands() {
-  const [on, setOn] = useSound()
   return (
     <GlassCommand
       label="Commands for this page"
       commands={[
-        { name: 'Browse the icons', icon: 'sparkle', run: goTo('icons') },
-        { name: 'See the prices', icon: 'card', run: goTo('pricing') },
-        { name: 'Push the big pane around', icon: 'cursor', run: goTo('launch') },
-        { name: `Turn sound ${on ? 'off' : 'on'}`, icon: 'volume', hint: on ? 'It is on' : 'It is off', run: () => setOn(!on) },
-        { name: 'Ring a wine glass', icon: 'trophy', run: () => play('ring', { pitch: 0.75, force: 0.8 }) },
-        { name: 'Look at the free ones', icon: 'gift', run: goTo('free') },
-        { name: 'Write a tune', icon: 'music', run: goTo('sequencer') },
-        { name: 'Pick a date', icon: 'calendar', run: goTo('calendar') },
-        { name: 'Back to the top', icon: 'home', run: goTo('top') },
+        { name: 'Browse icons', icon: 'sparkle', run: () => window.location.assign('/icons') },
+        { name: 'View pricing', icon: 'card', run: () => window.location.assign('/pricing') },
+        { name: 'Free components', icon: 'gift', run: goTo('free') },
+        { name: 'Calendar', icon: 'calendar', run: goTo('calendar') },
+        { name: 'Table', icon: 'database', run: goTo('table') },
+        { name: 'Chart', icon: 'chart', run: goTo('chart') },
+        { name: 'Music player', icon: 'music', run: goTo('player') },
+        { name: 'Back to top', icon: 'home', run: goTo('top') },
       ]}
     />
   )
@@ -69,7 +66,7 @@ const menuBar: NavItem[] = [
       { name: 'Input', hint: 'Ripples as you type', icon: 'pencil', href: '#input' },
       { name: 'Calendar', hint: 'A range in one piece', icon: 'calendar', href: '#calendar' },
       { name: 'Select', hint: 'Unrolls where it is', icon: 'layers', href: '#select' },
-      { name: 'Rating', hint: 'Stars you can hear', icon: 'star', href: '#rating' },
+      { name: 'Rating', hint: 'One to five stars', icon: 'star', href: '#rating' },
       { name: 'Slider', hint: 'A drop on a line', icon: 'sliders', href: '#slider' },
       { name: 'Checkbox', hint: 'A bead on every tick', icon: 'check', href: '#checkbox' },
     ],
@@ -84,13 +81,14 @@ const menuBar: NavItem[] = [
     ],
   },
   {
-    name: 'Sound',
+    name: 'Media',
     links: [
-      { name: 'Chimes', hint: 'Seven bars on strings', icon: 'bell', href: '#chimes' },
+      { name: 'Player', hint: 'A lens on the waveform', icon: 'play', href: '#player' },
+      { name: 'Chimes', hint: 'Seven hanging bars', icon: 'bell', href: '#chimes' },
       { name: 'Sequencer', hint: 'Drops that play', icon: 'music', href: '#sequencer' },
     ],
   },
-  { name: 'Pricing', href: '#pricing' },
+  { name: 'Pricing', href: '/pricing' },
 ]
 
 const sheets = ['3 mm', '4 mm', '6 mm', '10 mm'] as const
@@ -345,22 +343,28 @@ const options = [
   { label: 'Delete', icon: 'trash' },
 ] as const
 
+const optics = [
+  { title: 'Refraction', text: 'Light travels more slowly through glass than through air. When a beam meets the surface at an angle, one side of it slows down first and the whole beam turns. How far it turns is written as a number: 1.33 for water, about 1.5 for window glass, 2.42 for diamond.' },
+  { title: 'Curvature', text: 'A curved surface meets light at a different angle everywhere, so every point bends by a different amount. That is why a straight line looks broken behind the rim of a glass, and why a lens makes small print large enough to read.' },
+  { title: 'Reflection', text: 'Light that reaches the far side at too shallow an angle can’t leave the glass at all. It stays inside, and near the edge you see the room instead of the page. This is what gives real glass its dark, defined rim.' },
+]
+
 export function Pro() {
   return (
     <>
-      <Heading
-        id="pro"
-        title={
-          <>
-            {Say(pro.length)} are Pro, <span className="whitespace-nowrap">from ${prices.one}</span>
-          </>
-        }
-      >
-        They all work right here, so try before you buy.
+      <Heading id="pro" title="Pro components">
+        ${prices.one} each, or ${prices.all} for all of them with the icon set. Every demo below is live.
       </Heading>
       <Tiles label="Pro components">
         <Cell id="command" className="sm:col-span-2" stage="items-start px-7 pt-8">
           <Commands />
+        </Cell>
+        <Cell id="select">
+          <Sheets />
+        </Cell>
+
+        <Cell id="menu">
+          <GlassMenu label="Example menu" items={[...options]} defaultOpen />
         </Cell>
         <Cell id="nav" className="sm:col-span-2" stage="min-h-[500px] items-start px-3 pt-8 sm:min-h-[340px] sm:px-7">
           <GlassNav
@@ -368,28 +372,22 @@ export function Pro() {
             items={menuBar}
             defaultOpen={0}
             action={
-              <a href="#pricing" className="hidden h-10 shrink-0 place-items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white outline-offset-2 transition-colors hover:bg-[#333] sm:grid">
+              <a href="/pricing" className="hidden h-10 shrink-0 place-items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white outline-offset-2 transition-colors hover:bg-[#333] sm:grid">
                 Buy
               </a>
             }
           />
         </Cell>
 
-        <Cell id="select">
-          <Sheets />
-        </Cell>
-        <Cell id="menu">
-          <GlassMenu label="Example menu" items={[...options]} defaultOpen />
+        <Cell id="calendar" className="sm:col-span-2">
+          <Dates />
         </Cell>
         <Cell id="toasts" stage="flex-col gap-5 pt-6">
           <Messages />
         </Cell>
+
         <Cell id="rating">
           <Stars />
-        </Cell>
-
-        <Cell id="calendar" className="sm:col-span-2">
-          <Dates />
         </Cell>
         <Cell id="table" className="sm:col-span-2" stage="px-4 sm:px-9">
           <GlassTable
@@ -413,72 +411,71 @@ export function Pro() {
         <Cell id="toolbar">
           <Format />
         </Cell>
-        <Cell id="pagination">
-          <Pages />
-        </Cell>
 
-        <Cell id="marquee" className="sm:col-span-2 xl:col-span-4" stage="px-0 pt-14 pb-10">
+        <Cell id="marquee" className="sm:col-span-2 xl:col-span-3" stage="px-0 pt-14 pb-10">
           <GlassMarquee text="Sand, soda ash, limestone and a very hot furnace." />
         </Cell>
 
         <Cell id="code" className="sm:col-span-2">
           <SignIn />
         </Cell>
+        <Cell id="pagination">
+          <Pages />
+        </Cell>
+
         <Cell id="sidebar">
           <Places />
+        </Cell>
+        <Cell id="chart" className="sm:col-span-2" stage="px-7">
+          <GlassChart label="Daylight in London" unit="hours" data={daylight} max={18} marks={[0, 6, 12, 18]} />
+        </Cell>
+
+        <Cell id="compare" className="sm:col-span-2" stage="px-7 pt-7">
+          <GlassCompare className="h-[300px]" label="Day and night" before={day} after={night} />
         </Cell>
         <Cell id="avatars" stage="pt-16">
           <GlassAvatars label="People who worked with glass" people={people} max={5} size={56} />
         </Cell>
 
-        <Cell id="chart" className="sm:col-span-2" stage="px-7">
-          <GlassChart label="Daylight in London" unit="hours" data={daylight} max={18} marks={[0, 6, 12, 18]} />
-        </Cell>
-        <Cell id="compare" className="sm:col-span-2" stage="px-7 pt-7">
-          <GlassCompare className="h-[300px]" label="Day and night" before={day} after={night} />
-        </Cell>
-
         <Cell id="dial">
           <Volume />
-        </Cell>
-        <Cell id="range">
-          <Budget />
         </Cell>
         <Cell id="dock" className="sm:col-span-2">
           <GlassDock label="Example dock" items={apps} />
         </Cell>
 
-        <Cell id="magnifier" className="sm:col-span-2 xl:col-span-4" stage="items-stretch p-0">
-          <GlassMagnifier className="w-full px-7 py-10 sm:px-14 sm:py-16" start={[0.5, 0.5]}>
-            <div className="columns-1 gap-14 text-[13px] leading-[1.75] text-muted sm:columns-2 lg:columns-3">
-              <p>
-                Glass slows light down. Through empty space light covers about 300,000 kilometres every second. Inside window glass it manages roughly 200,000. When a beam meets glass at an angle, one side of it slows first and the whole beam turns. That turn is called refraction, and how far it goes is written as a number: 1 for air, 1.33 for water, about 1.5 for window glass, 2.42 for diamond.
-              </p>
-              <p className="mt-3">
-                A curved edge meets light at a different angle everywhere, so every point bends by a different amount. That is why a straight line looks broken where it passes behind the rim of a glass, and why a thick lens makes small print large. The pieces on this page work it out for every pixel: one ray in through the curved top, across, out through the flat back, and onto the paper.
-              </p>
-              <p className="mt-3">
-                Light that meets the far side too steeply can’t get out at all. It stays trapped inside, and you see the room instead of the page, which is why the rim looks dark. The sound is worked out too. Struck glass rings because it springs back into shape, and its overtones aren’t neat multiples of each other as they are on a guitar string. That is the difference you hear between a string and a wine glass.
-              </p>
+        <Cell id="magnifier" className="sm:col-span-2 xl:col-span-3" stage="items-stretch p-0">
+          <GlassMagnifier className="w-full px-6 py-14 sm:px-14 sm:py-20">
+            <div className="grid gap-x-16 gap-y-8 text-[13px] leading-[1.75] text-ink sm:grid-cols-3">
+              {optics.map(({ title, text }) => (
+                <div key={title}>
+                  <p className="mb-2 font-medium">{title}</p>
+                  <p>{text}</p>
+                </div>
+              ))}
             </div>
           </GlassMagnifier>
+        </Cell>
+
+        <Cell id="player" className="sm:col-span-2" stage="px-7">
+          <Music />
+        </Cell>
+        <Cell id="range">
+          <Budget />
         </Cell>
 
         <Cell id="clock">
           <GlassClock label="Your time" />
         </Cell>
-        <Cell id="upload">
-          <Files />
-        </Cell>
-        <Cell id="player" className="sm:col-span-2" stage="px-7">
-          <Music />
-        </Cell>
-
         <Cell id="sequencer" className="sm:col-span-2">
           <Tune />
         </Cell>
+
         <Cell id="chimes" className="sm:col-span-2">
           <GlassChimes label="Example chimes" />
+        </Cell>
+        <Cell id="upload">
+          <Files />
         </Cell>
       </Tiles>
     </>

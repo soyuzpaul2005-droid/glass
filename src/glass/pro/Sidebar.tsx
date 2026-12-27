@@ -37,8 +37,8 @@ export function GlassSidebar({ label, items, value, onChange, defaultOpen = true
   const host = useRef<HTMLElement>(null)
   const [open, setOpen] = useState(defaultOpen)
   const now = Math.max(items.findIndex(({ id }) => id === value), 0)
-  const at = useSpring(now, { stiffness: 380, damping: 27 })
-  const width = useSpring(open ? wide : rail, { stiffness: 260, damping: 24, precision: 0.1 })
+  const at = useSpring(now, { stiffness: 380, damping: 36 })
+  const width = useSpring(open ? wide : rail, { stiffness: 260, damping: 30, precision: 0.1 })
 
   useLayoutEffect(() => {
     const size = () => {
@@ -81,7 +81,7 @@ export function GlassSidebar({ label, items, value, onChange, defaultOpen = true
       <ul className="relative">
         {items.map(({ id, name, icon, count, href }, i) => {
           const on = i === now
-          const look = cn(line, 'transition-colors duration-200', on ? 'text-white outline-white [--icon-soft:#8c8c8c]' : 'hover:bg-black/5')
+          const look = cn(line, 'transition-colors duration-200', on ? 'text-white outline-white' : 'hover:bg-black/5')
           const content = (
             <>
               <Icon name={icon} className="size-5" />

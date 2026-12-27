@@ -17,8 +17,8 @@ export type GlassCompareProps = {
 /** Two pictures and a glass rod. What lies behind the rod bends. */
 export function GlassCompare({ label, before, after, className }: GlassCompareProps) {
   const [value, setValue] = useState(50)
-  const at = useSpring(value / 100, { stiffness: 520, damping: 40, precision: 0.0004 })
-  const hold = useSpring(0, { stiffness: 420, damping: 20 })
+  const at = useSpring(value / 100, { stiffness: 520, damping: 42, precision: 0.0004 })
+  const hold = useSpring(0, { stiffness: 420, damping: 38 })
   const pictureOf = usePictures([before, after].filter((source) => typeof source === 'string'))
   const show = (source: string | Paint, ...[ctx, size]: Parameters<Paint>) => {
     if (typeof source !== 'string') return source(ctx, size)

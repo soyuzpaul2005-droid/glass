@@ -19,8 +19,9 @@ export type GlassCommandProps = {
 }
 
 const row = 46
+const pad = 14
 
-/** Type, move, press Enter. A bar of glass marks the command that will run. */
+/** A card of glass. Type, move, press Enter. A bar of glass marks the command that will run. */
 export function GlassCommand({ label, placeholder = 'Type a command', commands, size = 6, className }: GlassCommandProps) {
   const id = useId()
   const host = useRef<HTMLDivElement>(null)
@@ -29,8 +30,8 @@ export function GlassCommand({ label, placeholder = 'Type a command', commands, 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const found = commands.filter(({ name }) => words.every((word) => name.toLowerCase().includes(word))).slice(0, size)
   const now = Math.min(active, Math.max(found.length - 1, 0))
-  const at = useSpring(now, { stiffness: 460, damping: 32 })
-  const here = useSpring(found.length ? 1 : 0, { stiffness: 380, damping: 26 })
+  const at = useSpring(now, { stiffness: 460, damping: 39 })
+  const here = useSpring(found.length ? 1 : 0, { stiffness: 380, damping: 36 })
 
   const canvas = useGlass({
     follows: [at, here],
@@ -40,6 +41,10 @@ export function GlassCommand({ label, placeholder = 'Type a command', commands, 
       const height = (row + stretch) * here.value
       return { shapes: height < 4 ? [] : [{ x: width / 2, y: (at.value + 0.5) * row, width: width - stretch, height, radius: 18, bevel: 12, rise: 12 }], material: { gap: 10 } }
     },
+  })
+
+  const card = useGlass({
+    frame: ({ width, height }) => ({ shapes: [{ x: width / 2, y: height / 2, width, height, radius: 26 + pad, bevel: 20, rise: 17 }], material: { gap: 16 } }),
   })
 
   function look(i: number) {
@@ -64,7 +69,8 @@ export function GlassCommand({ label, placeholder = 'Type a command', commands, 
   }
 
   return (
-    <div className={cn('w-full', className)}>
+    <div data-glass style={{ padding: pad }} className={cn('relative w-full', className)}>
+      {card}
       <GlassInput
         label={label}
         icon="search"
@@ -82,7 +88,7 @@ export function GlassCommand({ label, placeholder = 'Type a command', commands, 
         }}
         onKeyDown={onKeyDown}
       />
-      <div ref={host} data-glass style={{ height: row * size }} className="relative mt-4">
+      <div ref={host} data-glass style={{ height: row * size }} className="relative mt-3">
         <div id={id} role="listbox" aria-label={label} onMouseDown={(event) => event.preventDefault()}>
           {found.map((command, i) => (
             <div
@@ -96,7 +102,7 @@ export function GlassCommand({ label, placeholder = 'Type a command', commands, 
               onPointerMove={() => look(i)}
               onClick={() => run(command)}
             >
-              <Icon name={command.icon} className="size-[18px]" />
+              <Icon name={command.icon} className="size-5" />
               {command.name}
               {command.hint && <span className="ml-auto font-normal text-muted">{command.hint}</span>}
             </div>

@@ -53,8 +53,8 @@ export function GlassPlayer({ src, title, artist, peaks: given, className }: Gla
   const [time, setTime] = useState(0)
   const [length, setLength] = useState(0)
   const at = useSpring(length ? time / length : 0, { stiffness: 300, damping: 34, precision: 0.0004 })
-  const grown = useSpring(peaks.length ? 1 : 0, { stiffness: 70, damping: 13 })
-  const hold = useSpring(0, { stiffness: 420, damping: 22 })
+  const grown = useSpring(peaks.length ? 1 : 0, { stiffness: 70, damping: 15 })
+  const hold = useSpring(0, { stiffness: 420, damping: 38 })
 
   // While it plays, the lens moves with every frame instead of a few times a second.
   useEffect(() => {

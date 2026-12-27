@@ -23,7 +23,7 @@ export function GlassAccordion({ items, defaultOpen = -1, className }: GlassAcco
   const [open, setOpen] = useState(defaultOpen)
   const settle = useSpring(0)
   // One gap between every two neighbours. It opens when either of them does.
-  const gaps = useSprings(items.slice(1).map((_, i) => (open === i || open === i + 1 ? 1 : 0)), { stiffness: 300, damping: 26 })
+  const gaps = useSprings(items.slice(1).map((_, i) => (open === i || open === i + 1 ? 1 : 0)), { stiffness: 300, damping: 32 })
 
   const canvas = useGlass({
     follows: [...gaps, settle],

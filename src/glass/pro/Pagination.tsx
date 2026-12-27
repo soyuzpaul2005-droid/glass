@@ -29,8 +29,8 @@ export function GlassPagination({ label = 'Pages', count, page, onChange, classN
   const host = useRef<HTMLElement>(null)
   const slots = slotsFor(count, page)
   const slot = slots.indexOf(page)
-  const lead = useSpring(slot, { stiffness: 420, damping: 26 })
-  const trail = useSpring(slot, { stiffness: 150, damping: 20 })
+  const lead = useSpring(slot, { stiffness: 420, damping: 38 })
+  const trail = useSpring(slot, { stiffness: 150, damping: 23 })
 
   const canvas = useGlass({
     follows: [lead, trail],

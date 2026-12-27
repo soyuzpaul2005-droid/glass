@@ -18,7 +18,7 @@ const column = 30
 /** One bead of glass for the whole list. It rolls to whatever you pick. */
 export function GlassRadio<T extends string>({ label, options, value, onChange, className }: GlassRadioProps<T>) {
   const name = useId()
-  const at = useSpring(options.indexOf(value), { stiffness: 300, damping: 22 })
+  const at = useSpring(options.indexOf(value), { stiffness: 300, damping: 32 })
   const middle = () => (at.value + 0.5) * row
 
   const canvas = useGlass({

@@ -15,7 +15,7 @@ export type GlassTagsProps = {
 function Tag({ name, onRemove }: { name: string; onRemove: () => void }) {
   const host = useRef<HTMLLIElement>(null)
   const wide = useRef(0)
-  const here = useSpring(1, { stiffness: 420, damping: 30, precision: 0.01 })
+  const here = useSpring(1, { stiffness: 420, damping: 38, precision: 0.01 })
   const remove = useRef(onRemove)
   useEffect(() => void (remove.current = onRemove))
 

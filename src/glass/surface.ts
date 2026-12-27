@@ -1,4 +1,5 @@
 import { copyInk } from './ink'
+import { isFull, redraw } from './loop'
 import { getRenderer, type Paper } from './renderer'
 import { nearby, whenSeen } from './seen'
 
@@ -65,9 +66,11 @@ export class Surface {
     const rewritten = new MutationObserver((changes) => changes.some(touchesInk) && this.repaint())
     rewritten.observe(host, { subtree: true, childList: true, characterData: true })
     document.fonts.addEventListener('loadingdone', repaint)
+    // Surfaces that come near take turns, so scrolling never stops for several at once.
+    const queued = { draw: () => (isFull() ? redraw(queued) : this.repaint()) }
     const stopWatching = whenSeen(host, (near) => {
       this.near = near
-      if (near) this.repaint()
+      if (near) redraw(queued)
       else this.clear()
     }, nearby)
     return () => {

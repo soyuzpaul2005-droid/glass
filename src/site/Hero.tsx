@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { GlassButton } from '../glass/Button'
 import { GlassSurface, useGlass } from '../glass/glass'
 import { move, prefersStill, stop } from '../glass/loop'
 import { whenSeen } from '../glass/seen'
 import { Spring } from '../glass/spring'
-import { clamp } from '../glass/util'
+import { clamp, mix } from '../glass/util'
 import { iconNames } from '../glass/icons'
 import { free, prices, pro } from './catalog'
-import { Say, say } from './numbers'
+import { Pill } from './Pill'
 
-const float = { stiffness: 60, damping: 13, precision: 0.0002 }
+// Damped just enough that it never swings past where it is going.
+const float = { stiffness: 210, damping: 29, precision: 0.0002 }
 
 /** A lens that wanders over the headline, and follows the mouse when there is one. */
 function Lens() {
@@ -20,7 +20,7 @@ function Lens() {
   const canvas = useGlass({
     follows: [x, y],
     bleed: 100,
-    frame: ({ width }) => ({ shapes: [{ x: width / 2, y: width / 2, width, height: width, rise: width * 0.33 }], material: { gap: width * 0.15 } }),
+    frame: ({ width }) => ({ shapes: [{ x: width / 2, y: width / 2, width, height: width, rise: width * 0.33 }], material: { gap: width * 0.15 }, lean: 1 }),
   })
 
   useEffect(() => {
@@ -34,35 +34,45 @@ function Lens() {
     const sized = new ResizeObserver(() => x.jump(x.value))
     sized.observe(area)
 
+    // One path all the time: it eases between wandering and following, so it never jerks from one to the other.
     let time = 0
-    const wander = {
+    let follow = 0
+    let over = false
+    const mouse = { x: 0.5, y: 0.5 }
+    const aim = { x: 0.5, y: 0.5 }
+    const drift = {
       step(seconds: number) {
         time += seconds
-        x.to(0.5 + 0.36 * Math.cos(time * 0.32 + 0.98))
-        y.to(0.5 + 0.2 * Math.sin(time * 0.64 + 0.65))
+        follow += ((over ? 1 : 0) - follow) * (1 - Math.exp(-seconds / 0.14))
+        const near = 1 - Math.exp(-seconds / 0.025)
+        aim.x += (mouse.x - aim.x) * near
+        aim.y += (mouse.y - aim.y) * near
+        x.to(mix(0.5 + 0.36 * Math.cos(time * 0.55 + 0.98), aim.x, follow))
+        y.to(mix(0.5 + 0.2 * Math.sin(time * 1.1 + 0.65), aim.y, follow))
         return true
       },
     }
-    const roam = () => !prefersStill() && move(wander)
-    const stopWatching = whenSeen(section, (seen) => (seen ? roam() : stop(wander)))
+    const stopWatching = whenSeen(section, (seen) => (seen && !prefersStill() ? move(drift) : stop(drift)))
 
-    const follow = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || prefersStill()) return
-      stop(wander)
+    const track = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
       const box = area.getBoundingClientRect()
-      // It stays with the headline, so it never covers the button below.
-      x.to(clamp((event.clientX - box.left) / box.width, 0.04, 0.96))
-      y.to(clamp((event.clientY - box.top) / box.height, 0.2, 0.8))
+      // It stays with the headline, so it never covers the buttons below.
+      mouse.x = clamp((event.clientX - box.left) / box.width, 0.04, 0.96)
+      mouse.y = clamp((event.clientY - box.top) / box.height, 0.2, 0.8)
+      if (!over && follow < 0.05) Object.assign(aim, { x: x.value, y: y.value })
+      over = true
     }
-    section.addEventListener('pointermove', follow, { passive: true })
-    section.addEventListener('pointerleave', roam)
+    const leave = () => void (over = false)
+    section.addEventListener('pointermove', track, { passive: true })
+    section.addEventListener('pointerleave', leave)
     return () => {
-      ;[x, y, wander].forEach(stop)
+      ;[x, y, drift].forEach(stop)
       stops.forEach((off) => off())
       sized.disconnect()
       stopWatching()
-      section.removeEventListener('pointermove', follow)
-      section.removeEventListener('pointerleave', roam)
+      section.removeEventListener('pointermove', track)
+      section.removeEventListener('pointerleave', leave)
     }
   }, [x, y])
 
@@ -76,7 +86,7 @@ function Lens() {
 export function Hero() {
   return (
     <section id="top" aria-label="Introduction">
-      <GlassSurface className="mx-4 flex min-h-[min(94svh,980px)] flex-col items-center justify-center overflow-hidden px-4 py-24 text-center sm:mx-8 xl:mx-auto xl:max-w-[1200px]">
+      <GlassSurface className="mx-4 flex min-h-[calc(100svh-var(--header))] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:mx-8 xl:mx-auto xl:max-w-[1200px]">
         <div className="relative">
           <h1 data-ink className="text-[clamp(3.1rem,10.4vw,8.75rem)] leading-[0.92] font-medium tracking-[-0.065em]">
             Components
@@ -86,11 +96,16 @@ export function Hero() {
           <Lens />
         </div>
         <p data-ink className="mt-9 max-w-[52ch] text-lg text-balance text-muted sm:text-xl">
-          {Say(free.length + pro.length)} React components and {say(iconNames.length)} icons that bend what’s behind them and ring when you touch them. {Say(free.length)} are free. Pro starts at ${prices.one}.
+          {free.length + pro.length} React components and {iconNames.length} icons that refract whatever is behind them. {free.length} components are free, Pro starts at ${prices.one}.
         </p>
-        <GlassButton href="#launch" className="mt-10">
-          Try the glass
-        </GlassButton>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Pill size="large" tone="black" href="#free">
+            Browse components
+          </Pill>
+          <Pill size="large" tone="clear" href="/icons">
+            View icons
+          </Pill>
+        </div>
       </GlassSurface>
     </section>
   )

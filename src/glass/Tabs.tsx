@@ -15,8 +15,8 @@ export function GlassTabs({ label, tabs, className }: GlassTabsProps) {
   const id = useId()
   const list = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(0)
-  const at = useSpring(now, { stiffness: 260, damping: 23 })
-  const press = useSpring(0, { stiffness: 500, damping: 26 })
+  const at = useSpring(now, { stiffness: 260, damping: 30 })
+  const press = useSpring(0, { stiffness: 500, damping: 41 })
 
   const canvas = useGlass({
     follows: [at, press],

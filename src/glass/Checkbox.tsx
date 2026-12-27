@@ -12,7 +12,7 @@ export type GlassCheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'size'> 
 export function GlassCheckbox({ children, checked, defaultChecked = false, className, ...props }: GlassCheckboxProps) {
   const [own, setOwn] = useState(defaultChecked)
   const on = checked ?? own
-  const land = useSpring(on ? 1 : 0, { stiffness: 380, damping: 19 })
+  const land = useSpring(on ? 1 : 0, { stiffness: 380, damping: 36 })
 
   const canvas = useGlass({
     follows: [land],

@@ -2,7 +2,7 @@ import { copyInk } from './ink'
 import { lightDirection, watchLight } from './light'
 import { isFull, redraw, type Drawable } from './loop'
 import { artboard, drawParts, isCast } from './mold'
-import { defaultMaterial, getRenderer, whenRestored, type Material, type Paper, type Shape } from './renderer'
+import { canDraw, defaultMaterial, getRenderer, whenRestored, type Material, type Paper, type Shape } from './renderer'
 import type { Spring } from './spring'
 import { nearby, whenSeen } from './seen'
 import { discard, groundOf, newPaper, pixelRatio, type Paint, type Size, type Surface } from './surface'
@@ -10,7 +10,10 @@ import { discard, groundOf, newPaper, pixelRatio, type Paint, type Size, type Su
 export type Frame = {
   shapes: Shape[]
   material?: Partial<Material>
-  /** How far the light follows the mouse, from 0 to 1. Something that stays at 0 is hardly ever redrawn. */
+  /**
+   * How far the light follows the mouse, from 0 to 1. It is 0 when left out: a page full of
+   * glass that redraws on every move of the mouse can't stay smooth.
+   */
   lean?: number
 }
 
@@ -82,7 +85,8 @@ export class Piece implements Drawable {
   private options: GlassOptions | null = null
   private follows: Spring[] = []
   private visible = false
-  private lean = 1
+  private lean = 0
+  private drawn = false
   private ownPaper: Paper | null = null
   private inkLayer: HTMLCanvasElement | null = null
   private stale = { paper: true, ink: true }
@@ -143,6 +147,8 @@ export class Piece implements Drawable {
 
   /** A long page would otherwise hold hundreds of megabytes of glass nobody can see. */
   private free() {
+    this.drawn = false
+    this.canvas.style.opacity = '0'
     this.canvas.width = this.canvas.height = 0
     discard(this.ownPaper)
     this.ownPaper = null
@@ -153,15 +159,22 @@ export class Piece implements Drawable {
 
   draw() {
     const { canvas, options } = this
-    if (!options || !this.visible) return
+    // It is told as soon as the surface has its paper.
+    if (!options || !this.visible || (this.surface && !this.surface.paper)) return
     const box = this.host.getBoundingClientRect()
     if (!box.width || !box.height) return
 
     const { frame, paint, ink, bleed = 56 } = options
     const size = { width: box.width, height: box.height }
-    const { shapes, material, lean = 1 } = frame(size)
+    const { shapes, material, lean = 0 } = frame(size)
     this.lean = lean
-    if (isFull() && shapes.some(({ parts }) => parts && !isCast(parts))) return redraw(this)
+    if (!canDraw(shapes)) return redraw(this)
+    // Glass that comes on screen waits its turn, so scrolling never stops for it.
+    if (isFull() && (!this.drawn || shapes.some(({ parts }) => parts && !isCast(parts)))) return redraw(this)
+    if (!this.drawn) {
+      this.drawn = true
+      canvas.style.opacity = '1'
+    }
     const area = { width: size.width + bleed * 2, height: size.height + bleed * 2 }
     const dpr = pixelRatio()
     const w = Math.round(area.width * dpr)

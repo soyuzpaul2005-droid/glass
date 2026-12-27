@@ -18,8 +18,8 @@ const drop = 38
 /** Two drops on one line. Bring them close and they run together. */
 export function GlassRange({ label, value, onChange, min = 0, max = 100, step = 1, className }: GlassRangeProps) {
   const share = (n: number) => (n - min) / (max - min)
-  const low = useSpring(share(value[0]), { stiffness: 700, damping: 40, precision: 0.0005 })
-  const high = useSpring(share(value[1]), { stiffness: 700, damping: 40, precision: 0.0005 })
+  const low = useSpring(share(value[0]), { stiffness: 700, damping: 49, precision: 0.0005 })
+  const high = useSpring(share(value[1]), { stiffness: 700, damping: 49, precision: 0.0005 })
   const centre = (at: number, width: number) => mix(drop / 2, width - drop / 2, at)
 
   const canvas = useGlass({

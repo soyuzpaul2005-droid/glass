@@ -46,5 +46,6 @@ export function useGlass(options: GlassOptions) {
   }, [surface])
   useLayoutEffect(() => piece.current?.update(options))
 
-  return <canvas ref={canvas} aria-hidden className="pointer-events-none absolute max-w-none" />
+  // It fades in with its first drawing.
+  return <canvas ref={canvas} aria-hidden className="pointer-events-none absolute max-w-none opacity-0 transition-opacity duration-300" />
 }
