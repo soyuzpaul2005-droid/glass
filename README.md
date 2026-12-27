@@ -286,6 +286,8 @@ Components can be rendered on the server, and draw their glass once the browser 
 | `npm run build` | Checks the types and builds the website |
 | `npm start` | Serves the build |
 | `npm run typecheck` | Checks the types only |
+| `npm run preview` | Builds the website and runs it the way Cloudflare does |
+| `npm run deploy` | Builds the website and puts it on Cloudflare |
 
 Set `PORT` to use another port than 3000.
 
@@ -294,12 +296,39 @@ src/glass/       the library: free components, icons, sounds and the glass engin
 src/glass/pro/   the Pro components
 src/app/         the pages and addresses of the website
 src/site/        what the pages are made of
-src/server/      the MCP server and the install files
+src/server/      the MCP server, the install files and the sign-ups
 ```
 
 ## Hosting the website
 
-Any host that runs Next.js will do. Set `SITE_URL` to the public address, such as `https://example.com`, both when building and when running. Search engines, link previews and the install commands use it. On Vercel it is set for you.
+Set `SITE_URL` to the public address when building, for example with the line `SITE_URL=https://example.com` in a file named `.env`. Search engines, link previews and the install commands use it.
+
+### On Cloudflare
+
+The website is ready for [Cloudflare Workers](https://developers.cloudflare.com/workers/), through [OpenNext](https://opennext.js.org/cloudflare). The settings are in [`wrangler.jsonc`](wrangler.jsonc). With Node.js 22.19 or newer, and on Windows preferably in [WSL](https://learn.microsoft.com/windows/wsl/), sign in and publish it:
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+The first time, this also makes the database that keeps the email addresses sent to `/api/signups`, and shows the free address of the website, `https://glass.<your-account>.workers.dev`. Set `SITE_URL` to that address or to your own domain, then deploy once more.
+
+From then on, Cloudflare can publish every push to `main`. Open the Worker in the [dashboard](https://dash.cloudflare.com), connect this repository under **Settings → Builds** and fill in:
+
+| Setting | Value |
+| :-- | :-- |
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `npx opennextjs-cloudflare deploy` |
+| Build variable | `SITE_URL` with the public address |
+
+By default these builds are not allowed to make a database, so the first deploy has to come from a computer.
+
+To read the email addresses, run `npx wrangler d1 execute DB --remote --command "SELECT * FROM signups"`.
+
+### Anywhere else
+
+Any host that runs Next.js will do. On Vercel `SITE_URL` is set for you. The email addresses go to the file `data/signups.jsonl`, or to the folder in `DATA_DIR`, so they need a host with a disk that keeps its files.
 
 ## Made by
 

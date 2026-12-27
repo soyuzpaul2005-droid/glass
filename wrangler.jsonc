@@ -1,0 +1,14 @@
+{
+  // How the website runs on Cloudflare. All settings: https://developers.cloudflare.com/workers/wrangler/configuration/
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "glass",
+  "main": ".open-next/worker.js",
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Cloudflare makes this database the first time the website is deployed.
+  "d1_databases": [{ "binding": "DB" }],
+  // Deploying keeps the variables that were set in the Cloudflare dashboard.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

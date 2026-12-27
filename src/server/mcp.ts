@@ -53,7 +53,7 @@ function serve(site: string) {
       const about = `# ${entry.name} (${entry.component})\n\n${entry.description}`
       if (entry.tier === 'pro') return text(`${about}\n\nThis is a Pro component: $${prices.one} on its own, or $${prices.all} for all of Pro, paid once.\nSee it live: ${site}/#${entry.id}\nPricing: ${site}/pricing`)
       const parts = [about, `Install:\n\n\`\`\`sh\n${install(site, entry.id)}\n\`\`\``, `Example:\n\n\`\`\`tsx\n${examples[entry.id as FreeId]}\n\`\`\``]
-      if (source) parts.push(`Source:\n\n\`\`\`tsx\n${await sourceOf(entry.id as FreeId)}\`\`\``)
+      if (source) parts.push(`Source:\n\n\`\`\`tsx\n${sourceOf(entry.id as FreeId)}\`\`\``)
       return text(parts.join('\n\n'))
     },
   )

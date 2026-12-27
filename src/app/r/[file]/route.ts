@@ -9,5 +9,5 @@ export const generateStaticParams = () => ['registry', ...free.map(({ id }) => i
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const name = (await params).file.replace(/\.json$/, '')
-  return Response.json(name === 'registry' ? index(siteUrl) : await itemFor(name), { headers: { 'Access-Control-Allow-Origin': '*' } })
+  return Response.json(name === 'registry' ? index(siteUrl) : itemFor(name), { headers: { 'Access-Control-Allow-Origin': '*' } })
 }

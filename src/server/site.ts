@@ -1,6 +1,6 @@
 import { free, prices } from '@/site/catalog'
 
-/** Where the site lives, without a slash at the end. Set SITE_URL when building and running it in public. Vercel says it by itself. */
+/** Where the site lives, without a slash at the end. Set SITE_URL when building it for the public. Vercel says it by itself. */
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const publicUrl = (process.env.SITE_URL || (vercel && `https://${vercel}`))?.replace(/\/+$/, '')
 

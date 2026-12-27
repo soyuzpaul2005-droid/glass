@@ -1,9 +1,14 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import { free, pro, type FreeId } from '@/site/catalog'
 import { examples } from './examples'
 
-const library = path.join(process.cwd(), 'src/glass')
+/** The source of the library, as text. It is part of the build, as a host such as Cloudflare has no disk to read it from. */
+const library = import.meta.glob<string>('../glass/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+
+function read(file: string) {
+  const source = library[`../glass/${file}`]
+  if (source === undefined) throw new Error(`The library has no file "${file}"`)
+  return source.replaceAll('\r\n', '\n')
+}
 
 /** The two colours the components use. Installing adds them to the project's theme. */
 export const theme = { 'color-ink': '#0a0a0a', 'color-muted': '#595959' }
@@ -20,45 +25,41 @@ export type Entry = {
 const fileOf = (id: string) => `${id[0].toUpperCase()}${id.slice(1)}.tsx`
 
 /** Names come from the catalogue, descriptions from the comment above each component. */
-async function describe(id: string, name: string, tier: Entry['tier']): Promise<Entry> {
-  const source = await readFile(path.join(library, tier === 'pro' ? 'pro' : '', fileOf(id)), 'utf8')
+function describe(id: string, name: string, tier: Entry['tier']): Entry {
+  const source = read(`${tier === 'pro' ? 'pro/' : ''}${fileOf(id)}`)
   const found = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (Glass\w+)/.exec(source)
   if (!found) throw new Error(`${fileOf(id)} needs a comment above its component`)
   return { id, name, tier, component: found[2], description: found[1].replace(/\s*\n\s*\*\s?/g, ' ').trim() }
 }
 
-export const entries = await Promise.all([...free.map(({ id, name }) => describe(id, name, 'free')), ...pro.map(({ id, name }) => describe(id, name, 'pro'))])
+export const entries = [...free.map(({ id, name }) => describe(id, name, 'free')), ...pro.map(({ id, name }) => describe(id, name, 'pro'))]
 
 /** A file and everything it imports from the library, itself first. */
-async function withImports(first: string) {
+function withImports(first: string) {
   const files = new Map<string, string>()
   const waiting = [first]
   for (let file = waiting.pop(); file; file = waiting.pop()) {
     if (files.has(file)) continue
-    const source = (await readFile(path.join(library, file), 'utf8')).replaceAll('\r\n', '\n')
+    const source = read(file)
     files.set(file, source)
-    for (const [, name] of source.matchAll(/(?:from |import\()'\.\/([\w-]+)'/g)) waiting.push(await resolve(name))
+    for (const [, name] of source.matchAll(/(?:from |import\()'\.\/([\w-]+)'/g)) waiting.push(resolve(name))
   }
   return files
 }
 
-async function resolve(name: string) {
-  for (const file of [`${name}.ts`, `${name}.tsx`]) {
-    try {
-      await readFile(path.join(library, file))
-      return file
-    } catch {}
-  }
-  throw new Error(`The library has no file for "${name}"`)
+function resolve(name: string) {
+  const file = [`${name}.ts`, `${name}.tsx`].find((file) => `../glass/${file}` in library)
+  if (!file) throw new Error(`The library has no file for "${name}"`)
+  return file
 }
 
 const isFree = (id: string): id is FreeId => free.some((item) => item.id === id)
 
 /** One free component in the format the shadcn command line reads. Undefined for anything that isn't free. */
-export async function itemFor(id: string) {
+export function itemFor(id: string) {
   if (!isFree(id)) return
   const { name, description } = entries.find((entry) => entry.id === id)!
-  const files = await withImports(fileOf(id))
+  const files = withImports(fileOf(id))
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name: id,
@@ -82,4 +83,4 @@ export function index(site: string) {
 }
 
 /** The source of a component on its own, without the engine it needs. */
-export const sourceOf = async (id: FreeId) => (await readFile(path.join(library, fileOf(id)), 'utf8')).replaceAll('\r\n', '\n')
+export const sourceOf = (id: FreeId) => read(fileOf(id))

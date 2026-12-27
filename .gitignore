@@ -1,7 +1,10 @@
 node_modules
 .next
+.open-next
+.wrangler
 next-env.d.ts
 *.tsbuildinfo
 data
 .env*
+.dev.vars*
 .DS_Store
