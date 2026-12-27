@@ -17,7 +17,15 @@ let began = 0
 function run(now: number) {
   const seconds = Math.min(Math.max(now - last, 0) / 1000, 1 / 24)
   last = now
-  for (const item of moving) if (!item.step(seconds)) moving.delete(item)
+  // One thing that goes wrong is left out and must not stop the rest.
+  for (const item of moving) {
+    try {
+      if (!item.step(seconds)) moving.delete(item)
+    } catch (error) {
+      moving.delete(item)
+      reportError(error)
+    }
+  }
   // Counted from here, so that at least one thing that waits gets drawn in every frame.
   began = performance.now()
 

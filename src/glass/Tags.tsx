@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useGlass } from './glass'
 import { Mark } from './Mark'
 import { play } from './sound'
@@ -22,7 +22,7 @@ function Tag({ name, onRemove }: { name: string; onRemove: () => void }) {
   useEffect(() => void (remove.current = onRemove))
 
   // The gap closes as the tag shrinks, then the list hears about it.
-  useEffect(
+  useLayoutEffect(
     () =>
       here.listen(() => {
         const item = host.current!
