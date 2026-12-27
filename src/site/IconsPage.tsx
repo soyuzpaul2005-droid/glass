@@ -34,7 +34,7 @@ function Details({ name }: { name: IconName }) {
   const code = `<GlassIcon name="${name}" />`
   return (
     <GlassSurface className="flex flex-col overflow-hidden bg-tile">
-      <div className="flex flex-1 flex-col items-center justify-center gap-9 px-6 py-10">
+      <div className="flex flex-1 flex-col items-center justify-center gap-9 px-6 py-10 [@media(max-height:800px)]:gap-6 [@media(max-height:800px)]:py-6">
         <GlassIcon name={name} size={170} active label={name} />
         <div className="flex items-end gap-7">
           {[72, 52, 36].map((size) => (
@@ -44,9 +44,9 @@ function Details({ name }: { name: IconName }) {
         </div>
       </div>
       <div className="mx-6 flex items-center justify-between gap-3 border-t border-line py-4">
-        <code className="min-w-0 truncate font-mono text-xs text-muted">{code}</code>
+        <p className="font-medium tracking-[-0.015em] capitalize">{name}</p>
         <Pill aria-label={copied ? undefined : `Copy the code for ${name}`} onClick={() => copy(code)}>
-          <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
         </Pill>
       </div>
       <div className="mx-6 flex items-center justify-between gap-3 border-t border-line pt-4 pb-6">
@@ -66,13 +66,13 @@ export function IconsPage() {
   return (
     <>
       <Header page="icons" />
-      <main className="px-5 pb-8 sm:px-8 lg:h-[calc(100svh-var(--header))] lg:min-h-[640px] lg:px-12">
-        <div className="mx-auto flex h-full max-w-[1400px] flex-col">
-          <div className="py-7">
+      <main className="px-5 pb-8 sm:px-8 lg:flex lg:min-h-[calc(100svh-var(--header))] lg:px-12">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col">
+          <div className="py-7 [@media(max-height:800px)]:pt-3 [@media(max-height:800px)]:pb-5">
             <h1 className="text-[clamp(1.875rem,3vw,2.625rem)] leading-tight font-medium tracking-[-0.045em]">Icons</h1>
             <p className="mt-1 text-[17px] text-muted">{iconNames.length} icons cast in glass.</p>
           </div>
-          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[340px_1fr] lg:gap-6">
+          <div className="grid flex-1 gap-4 lg:grid-cols-[340px_1fr] lg:gap-6">
             <Details name={picked} />
             <GlassSurface className="grid grid-cols-3 overflow-hidden bg-tile p-2 min-[480px]:grid-cols-5 lg:auto-rows-fr lg:grid-cols-10">
               {iconNames.map((name) => (

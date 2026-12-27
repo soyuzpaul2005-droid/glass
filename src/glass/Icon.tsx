@@ -41,8 +41,8 @@ export function GlassIcon({ name, size = 64, label, active = false, className }:
       drawParts(ctx, ink)
     },
     frame: () => ({
-      shapes: [{ parts: glass, x: size / 2, y: size / 2 - lift.value * size * 0.04, width: size, height: size, rise: 1.05 }],
-      material: { gap: size * (0.08 + lift.value * 0.08), shadow: 1.45 },
+      shapes: [{ parts: glass, x: size / 2, y: size / 2 - lift.value * size * 0.012, width: size, height: size, rise: 1.05 }],
+      material: { gap: size * (0.07 + lift.value * 0.012), shadow: 1.45 },
       lean: lift.value,
     }),
   })
