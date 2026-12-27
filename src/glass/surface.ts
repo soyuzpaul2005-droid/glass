@@ -38,6 +38,14 @@ export function discard(paper: Paper | null) {
   paper.canvas.width = paper.canvas.height = 0
 }
 
+/** Whether a change to the page touched text that is printed on the surface. */
+function touchesInk({ target, addedNodes, removedNodes }: MutationRecord) {
+  const at = target instanceof Element ? target : target.parentElement
+  if (!at || at.closest('[data-glass]')) return false
+  if (at.closest('[data-ink]')) return true
+  return [...addedNodes, ...removedNodes].some((node) => node instanceof Element && (node.matches('[data-ink]') || node.querySelector('[data-ink]')))
+}
+
 /** The sheet that glass lies on. It knows what is printed at every point. */
 export class Surface {
   /** Null while the surface is too far from the screen to need it. */
@@ -54,6 +62,8 @@ export class Surface {
     const repaint = () => this.repaint()
     const sized = new ResizeObserver(repaint)
     sized.observe(host)
+    const rewritten = new MutationObserver((changes) => changes.some(touchesInk) && this.repaint())
+    rewritten.observe(host, { subtree: true, childList: true, characterData: true })
     document.fonts.addEventListener('loadingdone', repaint)
     const stopWatching = whenSeen(host, (near) => {
       this.near = near
@@ -63,6 +73,7 @@ export class Surface {
     return () => {
       stopWatching()
       sized.disconnect()
+      rewritten.disconnect()
       document.fonts.removeEventListener('loadingdone', repaint)
       this.clear()
       this.near = false
