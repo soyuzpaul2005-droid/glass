@@ -1,6 +1,8 @@
+import Image from 'next/image'
 import { Fragment } from 'react'
 import { free, nameOf, pro, type FreeId, type ProId } from './catalog'
 import { Section } from './Section'
+import { SiteLink } from './SiteLink'
 
 const toComponent = (id: FreeId | ProId) => ({ name: nameOf(id), href: `/#${id}` })
 
@@ -12,6 +14,7 @@ const columns = [
       { name: 'Pro components', href: '/#pro' },
       { name: 'Icons', href: '/icons' },
       { name: 'Pricing', href: '/pricing' },
+      { name: 'MCP server', href: '/mcp' },
     ],
   },
   { title: 'Free', links: free.slice(0, 4).map(({ id }) => toComponent(id)) },
@@ -30,9 +33,9 @@ export function Footer() {
         <div className="border-t border-line pt-12 sm:pt-14">
           <div className="flex flex-wrap justify-between gap-x-16 gap-y-10">
             <div>
-              <a href="/" className="rounded-md text-2xl font-medium tracking-[-0.045em]">
+              <SiteLink href="/" className="rounded-md text-2xl font-medium tracking-[-0.045em]">
                 Glass
-              </a>
+              </SiteLink>
               <p className="mt-2 max-w-[30ch] text-[15px] text-muted">React components and icons made of glass.</p>
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-9 sm:grid-cols-3 lg:gap-x-20">
@@ -42,9 +45,9 @@ export function Footer() {
                   <ul className="mt-3.5 grid gap-2.5 text-[15px] text-muted">
                     {links.map(({ name, href }) => (
                       <li key={name}>
-                        <a href={href} className="rounded-sm transition-colors duration-200 hover:text-ink">
+                        <SiteLink href={href} className="rounded-sm transition-colors duration-200 hover:text-ink">
                           {name}
-                        </a>
+                        </SiteLink>
                       </li>
                     ))}
                   </ul>
@@ -60,7 +63,7 @@ export function Footer() {
                 <Fragment key={name}>
                   {i > 0 && 'and'}
                   <a href={href} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full font-medium text-ink underline-offset-4 hover:underline">
-                    <img src={picture} alt="" width={28} height={28} loading="lazy" className="size-7 rounded-full bg-white object-cover ring-1 ring-black/15" />
+                    <Image src={picture} alt="" width={28} height={28} className="size-7 rounded-full bg-white object-cover ring-1 ring-black/15" />
                     {name}
                   </a>
                 </Fragment>

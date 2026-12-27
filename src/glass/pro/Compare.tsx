@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { useGlass } from '../glass'
 import { fillWith, usePictures } from '../picture'

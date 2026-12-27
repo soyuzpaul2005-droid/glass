@@ -13,10 +13,10 @@ Glass is a library of 39 components and 60 icons. A WebGL shader follows a ray o
 
 - **Components:** 12 free and 27 Pro, written in TypeScript
 - **Needs:** React 19 and Tailwind CSS 4, and no other packages
-- **Size:** about 13 kB of gzipped JavaScript for a button and the glass engine, about 43 kB for everything
+- **Size:** about 14 kB of gzipped JavaScript for a button and the glass engine, about 43 kB for everything
 - **Browsers:** Chrome, Safari and Firefox
 
-[Components](#components) · [Getting started](#getting-started) · [Icons](#icons) · [Sound](#sound) · [How it works](#how-it-works) · [Make your own](#make-your-own) · [Accessibility](#accessibility) · [Browsers and servers](#browsers-and-servers)
+[Components](#components) · [Getting started](#getting-started) · [Icons](#icons) · [AI assistants](#ai-assistants) · [Sound](#sound) · [How it works](#how-it-works) · [Make your own](#make-your-own) · [Accessibility](#accessibility) · [Browsers and servers](#browsers-and-servers) · [Hosting the website](#hosting-the-website)
 
 ## Components
 
@@ -86,6 +86,8 @@ You need a React 19 project with [Tailwind CSS 4](https://tailwindcss.com/docs/i
    }
    ```
 
+The components are marked `'use client'`, so they work in Next.js as they are. There, `<GlassButton href="/about" as={Link}>` uses the link of Next.js.
+
 Every component takes a `className`, and a size you set there wins over the default: `<GlassButton className="h-14 px-8 text-lg">` is a larger button.
 
 ### Put something behind the glass
@@ -110,7 +112,7 @@ export function Headline() {
 
 ### See every component working
 
-The website in this repository shows all of them working, with the icons and pricing on pages of their own. It needs Node.js 24 or newer.
+The website in this repository shows all of them working. It is a [Next.js](https://nextjs.org) app and needs Node.js 20.9 or newer.
 
 ```sh
 git clone https://github.com/soyuzpaul2005-droid/glass.git
@@ -119,7 +121,13 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. The "Copy" and "Get" buttons on the site aren't connected yet, so copy components with the command above.
+Then open http://localhost:3000. "Copy" next to a free component copies a command that installs it with the [shadcn](https://ui.shadcn.com/docs/cli) command line, together with everything it needs:
+
+```sh
+npx shadcn@latest add http://localhost:3000/r/button.json
+```
+
+Run it in a project that has a `components.json`. The "Get" buttons for Pro aren't connected to a checkout yet.
 
 ## Icons
 
@@ -136,6 +144,25 @@ import { GlassIcon, Icon } from './glass/Icon'
 
 The line version takes the colour of the text around it.
 
+## AI assistants
+
+The website is also an [MCP](https://modelcontextprotocol.io) server, at `/mcp`. An AI assistant that is connected to it can look through the components, install the free ones and use them correctly. With the website running on your computer, this connects Claude Code:
+
+```sh
+claude mcp add --transport http glass http://localhost:3000/mcp
+```
+
+Open http://localhost:3000/mcp for Cursor, VS Code and Codex.
+
+| Tool | What it does |
+| :-- | :-- |
+| `list_components` | Finds components by name or by what they do |
+| `get_component` | Gives the install command, an example and the source of a free component, and the price of a Pro one |
+| `list_icons` | Finds the names of icons |
+| `get_setup` | Explains what a project needs first |
+
+It only reads, keeps nothing and needs no account.
+
 ## Sound
 
 Glass makes five sounds:
@@ -148,7 +175,7 @@ Glass makes five sounds:
 | `thud` | A heavy glass put down on a table |
 | `ring` | A glass bar that rings a note, for instruments |
 
-They are worked out in code, so there are no audio files to load. The tones and how fast they fade follow measurements of real glass being tapped, and every sound comes in five slightly different takes, as no two taps are the same.
+The first four are recordings of real glass being struck. There are five of each, as no two taps are the same, and they play a little faster or slower to suit the size of the glass. They are part of the code, about 26 kB gzipped, and load when someone first moves the mouse or touches the page. `ring` is worked out in code, so instruments are always in tune.
 
 Sound is on by default. Browsers keep a page silent until the visitor's first click or key press, and pointing at a control never makes a sound. Give people a way to turn it off:
 
@@ -243,31 +270,36 @@ A shape has a centre, a size, a corner `radius`, the width of its curved edge (`
 - Every control is a native element or follows the matching [ARIA pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and works with a keyboard.
 - With `prefers-reduced-motion`, glass moves to its place at once instead of springing there.
 - In high contrast modes the glass and its text keep their own colours, so the text stays readable.
-- An automated [axe](https://github.com/dequelabs/axe-core) scan of all three pages finds no problems.
+- An automated [axe](https://github.com/dequelabs/axe-core) scan of every page finds no problems.
 
 ## Browsers and servers
 
 Glass is made for the current versions of Chrome, Safari and Firefox. Tailwind CSS 4 sets the oldest versions that can work: Chrome 111, Safari 16.4 and Firefox 128. Without WebGL 2, components get a plain, flat look and keep working.
 
-Components can be rendered on the server, and draw their glass once the browser takes over. In Next.js, import them from a file marked `'use client'`.
+Components can be rendered on the server, and draw their glass once the browser takes over.
 
 ## Working on Glass
 
 | Command | What it does |
 | :-- | :-- |
 | `npm run dev` | Starts the website with live reload |
-| `npm run build` | Checks the types and builds the website into `dist` |
+| `npm run build` | Checks the types and builds the website |
 | `npm start` | Serves the build |
 | `npm run typecheck` | Checks the types only |
 
-Set `PORT` to use another port than 3000, and `HOST` to choose the address the server listens on.
+Set `PORT` to use another port than 3000.
 
 ```
 src/glass/       the library: free components, icons, sounds and the glass engine
 src/glass/pro/   the Pro components
-src/site/        the website: landing page, icons and pricing
-server/          the Node.js server for development and production
+src/app/         the pages and addresses of the website
+src/site/        what the pages are made of
+src/server/      the MCP server and the install files
 ```
+
+## Hosting the website
+
+Any host that runs Next.js will do. Set `SITE_URL` to the public address, such as `https://example.com`, both when building and when running. Search engines, link previews and the install commands use it. On Vercel it is set for you.
 
 ## Made by
 
@@ -278,4 +310,4 @@ server/          the Node.js server for development and production
 
 ## License
 
-[MIT](LICENSE). The website is set in [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License.
+[MIT](LICENSE). The website is set in [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License. The glass sounds come from [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney, in the public domain (CC0). The logos of AI clients belong to their owners.

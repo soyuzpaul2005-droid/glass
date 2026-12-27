@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { GlassButton } from '../glass/Button'
 import { GlassCheckbox } from '../glass/Checkbox'

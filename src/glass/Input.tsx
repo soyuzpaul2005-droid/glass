@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, type ComponentProps, type InputEvent } from 'react'
 import { useGlass } from './glass'
 import { Icon } from './Icon'

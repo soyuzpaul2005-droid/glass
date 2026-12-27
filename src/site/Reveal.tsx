@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, type ReactNode } from 'react'
 import { whenSeen } from '../glass/seen'
 import { cn } from '../glass/util'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { useGlass } from '../glass'
 import { play } from '../sound'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, useState, type ComponentProps, type FocusEvent, type MouseEvent, type PointerEvent } from 'react'
 import { useDismiss } from './dismiss'
 import { useGlass } from './glass'

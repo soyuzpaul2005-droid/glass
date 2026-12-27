@@ -1,9 +1,12 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { GlassButton } from '../glass/Button'
 import type { IconName } from '../glass/icons'
 import { GlassAccordion } from '../glass/pro/Accordion'
 import { GlassAvatars } from '../glass/pro/Avatars'
-import { GlassCalendar } from '../glass/pro/Calendar'
 import { GlassChart } from '../glass/pro/Chart'
 import { GlassChimes } from '../glass/pro/Chimes'
 import { GlassClock } from '../glass/pro/Clock'
@@ -32,6 +35,7 @@ import { whenSeen } from '../glass/seen'
 import { cn } from '../glass/util'
 import { prices } from './catalog'
 import { Cell } from './Cell'
+import { Pill } from './Pill'
 import { glideTo } from './scroll'
 import { Heading, Tiles } from './Section'
 import { skyline } from './skyline'
@@ -42,12 +46,13 @@ import { recordGymnopedie } from './tune'
 const goTo = (id: string) => () => glideTo(id)
 
 function Commands() {
+  const router = useRouter()
   return (
     <GlassCommand
       label="Commands for this page"
       commands={[
-        { name: 'Browse icons', icon: 'sparkle', run: () => window.location.assign('/icons') },
-        { name: 'View pricing', icon: 'card', run: () => window.location.assign('/pricing') },
+        { name: 'Browse icons', icon: 'sparkle', run: () => router.push('/icons') },
+        { name: 'View pricing', icon: 'card', run: () => router.push('/pricing') },
         { name: 'Free components', icon: 'gift', run: goTo('free') },
         { name: 'Calendar', icon: 'calendar', run: goTo('calendar') },
         { name: 'Table', icon: 'database', run: goTo('table') },
@@ -136,14 +141,8 @@ function Stars() {
   )
 }
 
-function Dates() {
-  const [range, setRange] = useState(() => {
-    const now = new Date()
-    const at = (day: number) => new Date(now.getFullYear(), now.getMonth(), day)
-    return { from: at(9), to: at(18) }
-  })
-  return <GlassCalendar label="Example dates" value={range} onChange={setRange} />
-}
+// Which month it is depends on when and where you look, so only the browser can draw this one.
+const Dates = dynamic(() => import('./Dates').then((module) => module.Dates), { ssr: false, loading: () => <div className="h-[330px]" /> })
 
 // Refractive index and density of the real materials.
 const materials = [
@@ -162,8 +161,6 @@ const questions = [
   { title: 'What does it need?', content: 'React and Tailwind. No other packages.' },
 ]
 
-const ghost = 'h-11 rounded-full px-5 text-[15px] font-medium transition-colors'
-
 function Confirm() {
   const [open, setOpen] = useState(true)
   return (
@@ -173,21 +170,23 @@ function Confirm() {
           Glass remembers how it was cooled. Heat it, let it rest, and the strain inside fades away. Rush it and it will tell you later, all at once.
         </p>
       </div>
-      <button type="button" className="absolute inset-0 grid place-items-center" onClick={() => setOpen(true)}>
-        <span className={cn(ghost, 'grid place-items-center bg-ink text-white')}>Open it again</span>
-      </button>
+      <div className="absolute inset-0 grid place-items-center">
+        <Pill tone="black" className="h-11 px-5 text-[15px]" onClick={() => setOpen(true)}>
+          Open it again
+        </Pill>
+      </div>
       <GlassDialog
         open={open}
         onClose={() => setOpen(false)}
         title="Delete this page?"
         actions={
           <>
-            <button type="button" className={cn(ghost, 'hover:bg-black/8')} onClick={() => setOpen(false)}>
+            <Pill tone="clear" className="h-11 px-5 text-[15px]" onClick={() => setOpen(false)}>
               Keep it
-            </button>
-            <button type="button" className={cn(ghost, 'bg-ink text-white hover:bg-[#333]')} onClick={() => setOpen(false)}>
+            </Pill>
+            <Pill tone="black" className="h-11 px-5 text-[15px]" onClick={() => setOpen(false)}>
               Delete
-            </button>
+            </Pill>
           </>
         }
       >
@@ -372,9 +371,9 @@ export function Pro() {
             items={menuBar}
             defaultOpen={0}
             action={
-              <a href="/pricing" className="hidden h-10 shrink-0 place-items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white outline-offset-2 transition-colors hover:bg-[#333] sm:grid">
+              <Pill href="/pricing" tone="black" className="h-10 px-5 text-[15px] max-sm:hidden">
                 Buy
-              </a>
+              </Pill>
             }
           />
         </Cell>

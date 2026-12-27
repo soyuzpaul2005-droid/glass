@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useGlass } from '../glass'
 import { Icon } from '../Icon'

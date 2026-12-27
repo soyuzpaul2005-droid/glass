@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, type ChangeEvent, type ComponentProps } from 'react'
 import { useGlass } from './glass'
 import { play } from './sound'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { GlassSurface, useGlass } from '../glass/glass'
 import { move, prefersStill, stop } from '../glass/loop'

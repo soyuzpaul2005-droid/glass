@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useGlass } from '../glass'
 import { stop } from '../loop'

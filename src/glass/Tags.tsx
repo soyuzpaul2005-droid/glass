@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef } from 'react'
 import { useGlass } from './glass'
 import { Mark } from './Mark'

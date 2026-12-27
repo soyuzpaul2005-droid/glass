@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: 'Geist Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
 
+@theme {
   --color-ink: #0a0a0a;
   --color-muted: #595959;
   --color-ground: #e4e4e4;
@@ -27,7 +29,7 @@
   body {
     background: var(--color-ground);
     color: var(--color-ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     line-height: 1.55;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -61,11 +63,20 @@
   }
 }
 
-/* Going from page to page fades instead of flashing. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
+/* Going from page to page fades instead of flashing. The bar at the top stays put, above the page. */
+header {
+  view-transition-name: header;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(header) {
+  z-index: 1;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.22s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,5 +84,10 @@
   *::before,
   *::after {
     transition-duration: 1ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

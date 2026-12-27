@@ -1,3 +1,5 @@
+'use client'
+
 import { useId } from 'react'
 import { useGlass } from './glass'
 import { play } from './sound'

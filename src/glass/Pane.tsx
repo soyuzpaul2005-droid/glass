@@ -1,3 +1,5 @@
+'use client'
+
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useGlass } from './glass'
 import type { Material } from './renderer'
@@ -22,6 +24,8 @@ export type GlassPaneProps = {
    * bends the hardest, is left out, so what is behind it stays readable.
    */
   cut?: number
+  /** With `cut`: the width of a bevelled edge of glass around the outside. */
+  rim?: number
   className?: string
   /** Lies on top of the glass, such as a frame. */
   children?: ReactNode
@@ -30,8 +34,21 @@ export type GlassPaneProps = {
 const trail = { stiffness: 170, damping: 26, precision: 0.0001 }
 const glide = { stiffness: 480, damping: 40, precision: 0.0001 }
 
+/** The bevelled edge around a cut lens. It moves with the lens, so it follows the same springs. */
+function Rim({ width, x, y }: { width: number; x: Spring; y: Spring }) {
+  const canvas = useGlass({
+    follows: [x, y],
+    bleed: 56,
+    frame: (size) => ({
+      shapes: [{ x: size.width / 2, y: size.height / 2, width: size.width, height: size.height, bevel: width * 1.35, rise: width * 1.1 }],
+      material: { gap: 14, frost: 5 },
+    }),
+  })
+  return <span className="absolute inset-0">{canvas}</span>
+}
+
 /** A loose piece of glass. Drag it, or move it with the arrow keys. */
-export function GlassPane({ label, width, height, radius, bevel, rise, material, start = [0.5, 0.5], follow = false, cut = 1, className, children }: GlassPaneProps) {
+export function GlassPane({ label, width, height, radius, bevel, rise, material, start = [0.5, 0.5], follow = false, cut = 1, rim = 0, className, children }: GlassPaneProps) {
   const host = useRef<HTMLButtonElement>(null)
   const grip = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const [x] = useState(() => new Spring(start[0], follow ? trail : glide))
@@ -137,7 +154,14 @@ export function GlassPane({ label, width, height, radius, bevel, rise, material,
       onPointerCancel={release}
       onKeyDown={onKeyDown}
     >
-      {cut > 1 ? <span className="absolute inset-0 overflow-hidden rounded-[inherit]">{canvas}</span> : canvas}
+      {rim > 0 && <Rim width={rim} x={x} y={y} />}
+      {cut > 1 ? (
+        <span style={{ inset: rim }} className="absolute overflow-hidden rounded-[inherit]">
+          {canvas}
+        </span>
+      ) : (
+        canvas
+      )}
       {children}
     </button>
   )

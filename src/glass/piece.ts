@@ -148,6 +148,7 @@ export class Piece implements Drawable {
   /** A long page would otherwise hold hundreds of megabytes of glass nobody can see. */
   private free() {
     this.drawn = false
+    delete this.host.dataset.drawn
     this.canvas.style.opacity = '0'
     this.canvas.width = this.canvas.height = 0
     discard(this.ownPaper)
@@ -174,6 +175,7 @@ export class Piece implements Drawable {
     if (!this.drawn) {
       this.drawn = true
       canvas.style.opacity = '1'
+      this.host.dataset.drawn = ''
     }
     const area = { width: size.width + bleed * 2, height: size.height + bleed * 2 }
     const dpr = pixelRatio()

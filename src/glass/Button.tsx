@@ -1,4 +1,6 @@
-import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+'use client'
+
+import type { ComponentProps, ElementType, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useGlass } from './glass'
 import { play } from './sound'
 import { useSpring } from './spring'
@@ -14,10 +16,10 @@ type Own = {
 }
 
 export type GlassButtonProps = Own &
-  (({ href: string } & Omit<ComponentProps<'a'>, keyof Own | 'href'>) | ({ href?: undefined } & Omit<ComponentProps<'button'>, keyof Own>))
+  (({ href: string; /** What draws the link, such as the Link of Next.js. */ as?: ElementType } & Omit<ComponentProps<'a'>, keyof Own | 'href'>) | ({ href?: undefined; as?: undefined } & Omit<ComponentProps<'button'>, keyof Own>))
 
 /** A capsule of glass that sinks when you press it. With `href` it is a link. */
-export function GlassButton({ className, tone = 'clear', children, ...props }: GlassButtonProps) {
+export function GlassButton({ className, tone = 'clear', as: Anchor = 'a', children, ...props }: GlassButtonProps) {
   const press = useSpring(0, { stiffness: 700, damping: 49 })
   const lift = useSpring(0, { stiffness: 260, damping: 30 })
 
@@ -71,6 +73,10 @@ export function GlassButton({ className, tone = 'clear', children, ...props }: G
       'relative inline-flex shrink-0 items-center justify-center rounded-full font-medium tracking-[-0.015em] whitespace-nowrap select-none [:where(&)]:h-12 [:where(&)]:px-6.5 [:where(&)]:text-base',
       'outline-offset-4 disabled:opacity-45',
       tone !== 'clear' && 'text-white',
+      // Until the glass is drawn, so the white text can be read from the start.
+      tone !== 'clear' && 'transition-[background-color] duration-0 data-drawn:delay-300',
+      tone === 'smoke' && 'not-data-drawn:bg-[#3d3d3d]',
+      tone === 'black' && 'not-data-drawn:bg-[#050505]',
       className,
     ),
   }
@@ -83,9 +89,9 @@ export function GlassButton({ className, tone = 'clear', children, ...props }: G
 
   if (props.href !== undefined) {
     return (
-      <a {...props} {...(handlers as object)} {...shared}>
+      <Anchor {...props} {...(handlers as object)} {...shared}>
         {content}
-      </a>
+      </Anchor>
     )
   }
   return (

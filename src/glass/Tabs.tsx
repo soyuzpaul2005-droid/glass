@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useGlass } from './glass'
 import { play } from './sound'
@@ -6,7 +8,8 @@ import { cn, wrap } from './util'
 
 export type GlassTabsProps = {
   label: string
-  tabs: { name: string; content: ReactNode }[]
+  /** `icon` goes in front of the name. The glass bends it too if it is an SVG made of paths. */
+  tabs: { name: string; icon?: ReactNode; content: ReactNode }[]
   className?: string
 }
 
@@ -65,7 +68,7 @@ export function GlassTabs({ label, tabs, className }: GlassTabsProps) {
         onKeyDown={onKeyDown}
         {...whileHeld(press)}
       >
-        {tabs.map(({ name }, i) => (
+        {tabs.map(({ name, icon }, i) => (
           <button
             key={name}
             type="button"
@@ -77,7 +80,10 @@ export function GlassTabs({ label, tabs, className }: GlassTabsProps) {
             className="h-11 rounded-full px-5 text-base font-medium tracking-[-0.015em] text-muted outline-offset-4 select-none aria-selected:text-ink"
             onClick={() => choose(i)}
           >
-            <span data-ink>{name}</span>
+            <span data-ink className="inline-flex items-center gap-2">
+              {icon}
+              {name}
+            </span>
           </button>
         ))}
         {canvas}

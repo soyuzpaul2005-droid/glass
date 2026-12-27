@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 import { useGlass } from './glass'
 import { icons, type IconName } from './icons'

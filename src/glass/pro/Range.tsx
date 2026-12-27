@@ -1,3 +1,5 @@
+'use client'
+
 import { useGlass } from '../glass'
 import { play } from '../sound'
 import { useSpring } from '../spring'

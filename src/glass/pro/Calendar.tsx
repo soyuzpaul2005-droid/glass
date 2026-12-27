@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useGlass } from '../glass'
 import { Mark } from '../Mark'

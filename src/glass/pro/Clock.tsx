@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { useGlass } from '../glass'
 import { play } from '../sound'
@@ -26,21 +28,20 @@ const two = (n: number) => String(n).padStart(2, '0')
 export function GlassClock({ label = 'Clock', zone, size = 216, className }: GlassClockProps) {
   const over = useRef(false)
   const host = useRef<HTMLDivElement>(null)
-  const [start] = useState(() => read(zone))
-  const [day, setDay] = useState(start.day)
-  const [minute, setMinute] = useState(Math.floor(start.seconds / 60))
-  const [hand] = useState(() => new Spring(start.seconds, { stiffness: 1100, damping: 61, precision: 0.002 }))
+  // Not known until it runs in the browser, as a server has its own time and zone.
+  const [now, setNow] = useState<{ day: number; minute: number }>()
+  const [hand] = useState(() => new Spring(0, { stiffness: 1100, damping: 61, precision: 0.002 }))
 
   useEffect(() => {
     let timer = 0
     const tick = () => {
-      const now = read(zone)
+      const { day, seconds } = read(zone)
       // One step swings. Anything else means the page slept or it is midnight, so it just jumps.
-      if (now.seconds - hand.goal === 1) hand.to(now.seconds)
-      else hand.jump(now.seconds)
-      setDay(now.day)
-      setMinute(Math.floor(now.seconds / 60))
-      if (over.current) play('tick', { pitch: now.seconds % 2 ? 0.5 : 0.56, force: 0.6, from: host.current })
+      if (seconds - hand.goal === 1) hand.to(seconds)
+      else hand.jump(seconds)
+      const minute = Math.floor(seconds / 60)
+      setNow((before) => (before?.day === day && before.minute === minute ? before : { day, minute }))
+      if (over.current) play('tick', { pitch: seconds % 2 ? 0.5 : 0.56, force: 0.6, from: host.current })
       timer = window.setTimeout(tick, 1005 - (Date.now() % 1000))
     }
     tick()
@@ -77,7 +78,7 @@ export function GlassClock({ label = 'Clock', zone, size = 216, className }: Gla
       for (const [text, x, y] of [['12', 0, -58], ['6', 0, 59], ['9', -60, 1]] as const) ctx.fillText(text, x, y)
       setType(ctx, 500, 13)
       ctx.letterSpacing = '0em'
-      ctx.fillText(String(day), 56, 0.5)
+      if (now) ctx.fillText(String(now.day), 56, 0.5)
 
       const time = hand.value
       line(time / 43200, -10, 42, 6)
@@ -101,7 +102,7 @@ export function GlassClock({ label = 'Clock', zone, size = 216, className }: Gla
       ref={host}
       data-glass
       role="img"
-      aria-label={`${label}, ${two(Math.floor(minute / 60))}:${two(minute % 60)}`}
+      aria-label={now ? `${label}, ${two(Math.floor(now.minute / 60))}:${two(now.minute % 60)}` : label}
       style={{ width: size, height: size }}
       className={cn('relative shrink-0', className)}
       onPointerEnter={() => void (over.current = true)}

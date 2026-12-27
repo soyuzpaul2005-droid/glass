@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 import { useGlass } from '../glass/glass'
 import { cn } from '../glass/util'
@@ -18,7 +20,7 @@ export function Sheet({ dark = false, className, children, ...props }: Component
     frame: ({ width, height }) => ({ shapes: [{ x: width / 2, y: height / 2, width, height, radius, bevel: 20, rise: 15 }], material: { gap: 16 } }),
   })
   return (
-    <div data-glass className={cn('relative', dark && 'text-white', className)} {...props}>
+    <div data-glass className={cn('relative', dark && 'rounded-[32px] text-white transition-[background-color] duration-0 not-data-drawn:bg-[#080808] data-drawn:delay-300', className)} {...props}>
       {canvas}
       {children}
     </div>

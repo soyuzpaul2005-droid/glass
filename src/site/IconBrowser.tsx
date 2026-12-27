@@ -1,3 +1,5 @@
+'use client'
+
 import { memo, useCallback, useEffect, useState } from 'react'
 import { GlassSurface } from '../glass/glass'
 import { GlassIcon, Icon } from '../glass/Icon'
@@ -6,8 +8,6 @@ import { castAhead } from '../glass/mold'
 import { iconSet } from './catalog'
 import { BuyOne } from './Cell'
 import { useCopy } from './copy'
-import { Footer } from './Footer'
-import { Header } from './Header'
 import { Pill } from './Pill'
 
 type TileProps = { name: IconName; picked: boolean; onPick: (name: IconName) => void }
@@ -45,7 +45,7 @@ function Details({ name }: { name: IconName }) {
       </div>
       <div className="mx-6 flex items-center justify-between gap-3 border-t border-line py-4">
         <p className="font-medium tracking-[-0.015em] capitalize">{name}</p>
-        <Pill aria-label={copied ? undefined : `Copy the code for ${name}`} onClick={() => copy(code)}>
+        <Pill aria-label={copied ? undefined : `Copy code for ${name}`} onClick={() => copy(code)}>
           <span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span>
         </Pill>
       </div>
@@ -57,32 +57,20 @@ function Details({ name }: { name: IconName }) {
   )
 }
 
-/** Every icon. On a desktop the whole set fits on one screen. */
-export function IconsPage() {
+/** All the icons, with the one you pick up close. */
+export function IconBrowser() {
   const [picked, setPicked] = useState<IconName>('flask')
   const pick = useCallback((name: IconName) => setPicked(name), [])
   useEffect(() => castAhead(iconNames.map((name) => icons[name].glass)), [])
 
   return (
-    <>
-      <Header page="icons" />
-      <main className="px-5 pb-8 sm:px-8 lg:flex lg:min-h-[calc(100svh-var(--header))] lg:px-12">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col">
-          <div className="py-7 [@media(max-height:800px)]:pt-3 [@media(max-height:800px)]:pb-5">
-            <h1 className="text-[clamp(1.875rem,3vw,2.625rem)] leading-tight font-medium tracking-[-0.045em]">Icons</h1>
-            <p className="mt-1 text-[17px] text-muted">{iconNames.length} icons cast in glass.</p>
-          </div>
-          <div className="grid flex-1 gap-4 lg:grid-cols-[340px_1fr] lg:gap-6">
-            <Details name={picked} />
-            <GlassSurface className="grid grid-cols-3 overflow-hidden bg-tile p-2 min-[480px]:grid-cols-5 lg:auto-rows-fr lg:grid-cols-10">
-              {iconNames.map((name) => (
-                <Tile key={name} name={name} picked={name === picked} onPick={pick} />
-              ))}
-            </GlassSurface>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </>
+    <div className="grid flex-1 gap-4 lg:grid-cols-[340px_1fr] lg:gap-6">
+      <Details name={picked} />
+      <GlassSurface className="grid grid-cols-3 overflow-hidden bg-tile p-2 min-[480px]:grid-cols-5 lg:auto-rows-fr lg:grid-cols-10">
+        {iconNames.map((name) => (
+          <Tile key={name} name={name} picked={name === picked} onPick={pick} />
+        ))}
+      </GlassSurface>
+    </div>
   )
 }

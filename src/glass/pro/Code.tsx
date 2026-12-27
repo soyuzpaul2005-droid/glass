@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, type ChangeEvent } from 'react'
 import { useGlass } from '../glass'
 import { play } from '../sound'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useGlass } from '../glass'
 import { play } from '../sound'

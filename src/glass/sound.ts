@@ -1,36 +1,22 @@
 import { clamp } from './util'
 
-/** [pitch relative to the voice, loudness, seconds until it fades] */
-type Mode = [ratio: number, level: number, decay: number]
-type Voice = {
-  pitch: number
-  seconds: number
-  /** Loudness of the contact itself, before anything rings. */
-  contact: number
-  /** Glass that is put down touches twice. [seconds later, how loud] */
-  bounce?: [number, number]
-  modes: Mode[]
-}
-
 /*
- * Measured from recordings of real glass being tapped. A tap is not a note: it is a crowd of
- * uneven tones from a few hundred hertz up to twelve thousand, there within a millisecond,
- * and most of them are gone in a hundredth of a second. Only `ring` is a note, for
- * instruments: a free glass bar, whose overtones sit at 2.76, 5.4 and 8.93.
+ * What you hear is real glass, recorded while it was struck. Each voice is one kind of strike,
+ * played a little faster or slower: smaller glass sounds higher, as it does in life.
  */
 const voices = {
-  // A fingernail on a tumbler.
-  tick: { pitch: 1, seconds: 0.14, contact: 0.3, modes: [[762, 0.3, 0.018], [2253, 0.12, 0.03], [3463, 0.14, 0.013], [3987, 1, 0.006], [5720, 0.22, 0.003], [8730, 0.09, 0.007], [11950, 0.1, 0.004]] },
-  // The same glass, hit lower and softer.
-  tap: { pitch: 1, seconds: 0.24, contact: 0.2, modes: [[507, 0.48, 0.038], [2309, 0.3, 0.036], [2903, 1, 0.009], [3478, 0.09, 0.021], [5309, 0.08, 0.004], [8710, 0.14, 0.009]] },
+  // A fingernail on a glass.
+  tick: { glass: 'light', speed: 1.6, level: 0.34, seconds: 0.07 },
+  // The same glass, touched softly.
+  tap: { glass: 'light', speed: 0.84, level: 0.55, seconds: 0.2 },
   // Two glasses touching.
-  clink: { pitch: 1, seconds: 0.55, contact: 0.26, bounce: [0.017, 0.14], modes: [[562, 0.2, 0.05], [1310, 0.4, 0.075], [2042, 0.3, 0.07], [2985, 1, 0.052], [4610, 0.34, 0.034], [5874, 0.4, 0.026], [8420, 0.2, 0.014], [11600, 0.1, 0.007]] },
-  // A heavy glass put down on a table.
-  thud: { pitch: 1, seconds: 0.4, contact: 0.12, bounce: [0.031, 0.3], modes: [[176, 0.8, 0.024], [413, 1, 0.032], [765, 0.42, 0.024], [1310, 0.22, 0.05], [2309, 0.16, 0.034], [2903, 0.2, 0.012], [5309, 0.05, 0.005]] },
-  ring: { pitch: 880, seconds: 3.2, contact: 0.1, modes: [[1, 1, 0.85], [2.756, 0.42, 0.36], [5.404, 0.2, 0.13], [8.933, 0.08, 0.05]] },
-} satisfies Record<string, Voice>
+  clink: { glass: 'light', speed: 1.12, level: 0.85, seconds: 0.25 },
+  // A thick glass put down.
+  thud: { glass: 'medium', speed: 0.92, level: 0.8, seconds: 0.35 },
+} as const
 
-export type SoundName = keyof typeof voices
+type Struck = keyof typeof voices
+export type SoundName = Struck | 'ring'
 
 type PlayOptions = {
   /** 1 is the voice's own pitch, 2 an octave up. */
@@ -45,36 +31,56 @@ type PlayOptions = {
   asked?: boolean
 }
 
-/** No two taps on a glass are the same, so every voice is made a few times over. */
-const takes = 5
-const recordings = new Map<SoundName, AudioBuffer[]>()
+const recordings: { light?: AudioBuffer[]; medium?: AudioBuffer[]; ring?: AudioBuffer } = {}
+let loading: Promise<void> | undefined
 
-const vary = (amount: number) => 1 + (Math.random() * 2 - 1) * amount
+/** MP3 files start with a little silence. Cutting it off keeps a click and its sound together. */
+function trim(ctx: BaseAudioContext, buffer: AudioBuffer) {
+  const data = buffer.getChannelData(0)
+  const start = Math.max(data.findIndex((value) => Math.abs(value) > 0.1) - 24, 0)
+  const cut = ctx.createBuffer(1, data.length - start, buffer.sampleRate)
+  cut.copyToChannel(data.subarray(start), 0)
+  return cut
+}
+
+/** Gets the recordings ready, once. */
+function load(ctx: BaseAudioContext) {
+  return (loading ??= import('./recordings').then(async (files) => {
+    const decode = (file: string) => ctx.decodeAudioData(Uint8Array.from(atob(file), (letter) => letter.charCodeAt(0)).buffer).then((buffer) => trim(ctx, buffer))
+    const [light, medium] = await Promise.all([files.light, files.medium].map((group) => Promise.all(group.map(decode))))
+    Object.assign(recordings, { light, medium })
+  }))
+}
 
 /** Sets up the room every sound is played in, and returns where to send them. */
 function furnish(ctx: BaseAudioContext) {
   const bus = ctx.createGain()
   bus.gain.value = 0.36
 
-  // A small furnished room: a few clear echoes off the nearest walls, then a short tail that gets duller as it fades.
+  // A quiet, furnished room. Thousands of tiny echoes that build up within a few hundredths of a
+  // second and then sink away, duller and duller, as soft walls take the high tones first. Each
+  // ear gets its own, which is what makes it sound like a space and not like an effect.
   const rate = ctx.sampleRate
-  const room = ctx.createBuffer(2, Math.ceil(rate * 0.42), rate)
+  const room = ctx.createBuffer(2, Math.ceil(rate * 0.7), rate)
   for (let side = 0; side < 2; side++) {
     const data = room.getChannelData(side)
-    const begin = Math.floor(rate * 0.011)
-    let smooth = 0
+    const begin = Math.floor(rate * (0.009 + side * 0.0013))
+    let once = 0
+    let twice = 0
+    let energy = 0
     for (let i = begin; i < data.length; i++) {
       const time = (i - begin) / rate
-      const dull = 0.55 * Math.exp(-time / 0.07) + 0.08
-      smooth += ((Math.random() * 2 - 1) - smooth) * dull
-      data[i] = smooth * Math.exp(-time / 0.075) * Math.min(time / 0.012, 1) * 0.5
+      const open = 0.06 + 0.5 * Math.exp(-time / 0.09)
+      once += (Math.random() * 2 - 1 - once) * open
+      twice += (once - twice) * open
+      data[i] = twice * (1 - Math.exp(-time / 0.007)) * Math.exp(-time / 0.11)
+      energy += data[i] ** 2
     }
-    for (const [ms, level] of [[4.3, 0.5], [7.1, -0.38], [11.9, 0.3], [17.3, -0.2], [23.7, 0.14]]) {
-      data[Math.floor((rate * ms * (side ? 1.13 : 1)) / 1000)] += level
-    }
+    const even = 1 / Math.sqrt(energy)
+    for (let i = begin; i < data.length; i++) data[i] *= even
   }
-  const reverb = new ConvolverNode(ctx, { buffer: room })
-  const wet = new GainNode(ctx, { gain: 0.22 })
+  const reverb = new ConvolverNode(ctx, { buffer: room, disableNormalization: true })
+  const wet = new GainNode(ctx, { gain: 0.11 })
   const limiter = new DynamicsCompressorNode(ctx, { threshold: -10, ratio: 6, attack: 0.002, release: 0.12 })
   bus.connect(limiter)
   bus.connect(reverb).connect(wet).connect(limiter)
@@ -82,50 +88,33 @@ function furnish(ctx: BaseAudioContext) {
   return bus
 }
 
-function make(ctx: BaseAudioContext, name: SoundName) {
-  const { pitch, seconds, contact, bounce, modes }: Voice = voices[name]
+/**
+ * The one sound that is a note, for instruments: a free glass bar. It is worked out rather than
+ * recorded, so it is always in tune. The overtones of such a bar sit at 2.76, 5.4 and 8.93.
+ */
+function makeRing(ctx: BaseAudioContext) {
   const rate = ctx.sampleRate
-  const buffer = ctx.createBuffer(1, Math.ceil(rate * seconds), rate)
+  const buffer = ctx.createBuffer(1, Math.ceil(rate * 3.2), rate)
   const data = buffer.getChannelData(0)
-  const tuned = name === 'ring'
-  for (const [ratio, level, decay] of modes) {
-    // Where it is hit decides which tones speak up.
-    const loud = level * (tuned ? vary(0.12) : vary(0.35))
-    const centre = pitch * ratio * (tuned ? 1 : vary(0.006))
+  for (const [ratio, level, decay] of [[1, 1, 0.85], [2.756, 0.42, 0.36], [5.404, 0.2, 0.13], [8.933, 0.08, 0.05]]) {
     // Glass is never perfectly round, so each tone has a fainter twin that makes it shimmer.
     for (const [drift, share] of [[-1, 0.8], [1, 0.2]]) {
-      // A fading sine follows from its last two samples. That is far quicker than working
-      // out a sine and a fade every time, so the first note never makes the page wait.
-      const turn = (2 * Math.PI * (centre + drift * centre * 0.0008)) / rate
+      // A fading sine follows from its last two samples, far quicker than working out each one.
+      const turn = (2 * Math.PI * 880 * ratio * (1 + drift * 0.0008)) / rate
       const fade = Math.exp(-1 / (rate * decay))
       const [a, b] = [2 * fade * Math.cos(turn), fade * fade]
       let before = -Math.sin(turn) / fade
       let now = 0
       for (let i = 0; i < data.length; i++) {
-        data[i] += now * loud * share
+        data[i] += now * level * share
         const next = a * now - b * before
         before = now
         now = next
       }
     }
   }
-  // The touch itself: a grain of bright noise, over in about a millisecond.
-  let last = 0
-  for (let i = 0; i < rate * 0.008; i++) {
-    const grain = Math.random() * 2 - 1
-    data[i] += (grain - last) * 0.6 * contact * Math.exp(-i / (rate * 0.0009))
-    last = grain
-  }
-  if (bounce) {
-    const later = Math.floor(rate * bounce[0] * vary(0.25))
-    const softer = bounce[1] * vary(0.4)
-    for (let i = data.length - 1; i >= later; i--) data[i] += data[i - later] * softer
-  }
-  // Sharp, but not a click: about as long as hard things stay in contact.
-  const rise = Math.floor(rate * 0.0004)
-  for (let i = 0; i < rise; i++) data[i] *= i / rise
-  const fade = Math.floor(rate * 0.02)
-  for (let i = 0; i < fade; i++) data[data.length - 1 - i] *= i / fade
+  const end = Math.floor(rate * 0.02)
+  for (let i = 0; i < end; i++) data[data.length - 1 - i] *= i / end
   let peak = 0
   for (const value of data) peak = Math.max(peak, Math.abs(value))
   for (let i = 0; i < data.length; i++) data[i] *= 0.7 / peak
@@ -133,18 +122,6 @@ function make(ctx: BaseAudioContext, name: SoundName) {
 }
 
 let turn = 0
-
-/** One take of a voice, never the same one twice in a row. */
-function record(ctx: BaseAudioContext, name: SoundName) {
-  const known = recordings.get(name) ?? []
-  recordings.set(name, known)
-  if (known.length < takes) {
-    known.push(make(ctx, name))
-    return known[known.length - 1]
-  }
-  turn += 1 + Math.floor(Math.random() * (takes - 1))
-  return known[turn % takes]
-}
 
 let on = true
 
@@ -165,20 +142,28 @@ if (typeof window !== 'undefined') {
 type Strike = { pitch: number; force: number; pan: number; at: number }
 
 function strike(ctx: BaseAudioContext, bus: AudioNode, name: SoundName, { pitch, force, pan, at }: Strike) {
-  const source = new AudioBufferSourceNode(ctx, { buffer: record(ctx, name), playbackRate: pitch })
+  const { glass, speed, level, seconds } = name === 'ring' ? { glass: name, speed: 1, level: 1, seconds: 0 } : voices[name]
+  // Never the same recording twice in a row.
+  const takes = glass === 'ring' ? [(recordings.ring ??= makeRing(ctx))] : recordings[glass]
+  if (!takes) return
+  turn += 1 + Math.floor(Math.random() * (takes.length - 1))
+  const source = new AudioBufferSourceNode(ctx, { buffer: takes[turn % takes.length], playbackRate: pitch * speed })
+  // Soft hits are duller as well as quieter.
   const tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 4000 + force * 16000, Q: 0.3 })
-  const level = new GainNode(ctx, { gain: force ** 1.4 })
-  source.connect(tone).connect(level).connect(new StereoPannerNode(ctx, { pan })).connect(bus)
+  const volume = new GainNode(ctx, { gain: level * force ** 1.4 })
+  if (seconds) volume.gain.setTargetAtTime(0, at + seconds * 0.5, seconds / 6)
+  source.connect(tone).connect(volume).connect(new StereoPannerNode(ctx, { pan })).connect(bus)
   source.start(at)
 }
 
 export type Note = { name: SoundName; at: number; pitch?: number; force?: number; pan?: number }
 
 /** Plays notes into memory instead of the speakers, to make a sound file. */
-export function recordTune(notes: readonly Note[], seconds: number) {
+export async function recordTune(notes: readonly Note[], seconds: number) {
   const rate = 44100
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate)
   const bus = furnish(ctx)
+  if (notes.some(({ name }) => name !== 'ring')) await load(ctx)
   for (const { name, at, pitch = 1, force = 0.5, pan = 0 } of notes) strike(ctx, bus, name, { pitch, force, pan, at })
   return ctx.startRendering()
 }
@@ -190,6 +175,23 @@ function open() {
   const ctx = new AudioContext({ latencyHint: 'interactive' })
   output = { ctx, bus: furnish(ctx) }
   return output
+}
+
+// Starting the audio takes a browser about a tenth of a second. Doing that when someone first
+// moves, while the page is idle, keeps the first click as quick as the rest.
+if (typeof window !== 'undefined') {
+  const signs = ['pointermove', 'pointerdown', 'keydown'] as const
+  const idle = (work: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(work, { timeout: 2000 }) : window.setTimeout(work, 200))
+  const prepare = () => {
+    for (const sign of signs) window.removeEventListener(sign, prepare)
+    idle(() => {
+      if (!on) return
+      const { ctx } = open()
+      void load(ctx)
+      idle(() => (recordings.ring ??= makeRing(ctx)))
+    })
+  }
+  for (const sign of signs) window.addEventListener(sign, prepare, { passive: true })
 }
 
 let lastTick = 0
@@ -206,11 +208,14 @@ export function play(name: SoundName, { pitch = 1, force = 0.5, from, delay = 0,
   if (ctx.state !== 'running') void ctx.resume()
 
   const box = from?.getBoundingClientRect()
-  strike(ctx, bus, name, {
+  const hit = {
     // Controls stay close to one note, so using a page never sounds like playing a tune.
-    pitch: asked ? pitch : pitch ** 0.2,
+    pitch: asked || name === 'ring' ? pitch : pitch ** 0.2,
     force: clamp(force),
     pan: box ? clamp(((box.left + box.width / 2) / window.innerWidth) * 2 - 1, -1, 1) * 0.6 : 0,
-    at: ctx.currentTime + delay,
-  })
+  }
+  if (name === 'ring' || recordings.light) return strike(ctx, bus, name, { ...hit, at: ctx.currentTime + delay })
+  // The very first sound may have to wait for the recordings. Too late is worse than silent.
+  const asking = performance.now()
+  void load(ctx).then(() => performance.now() - asking < 250 && strike(ctx, bus, name, { ...hit, at: ctx.currentTime + delay }))
 }

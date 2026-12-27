@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect } from 'react'
 import { GlassSurface } from '../glass/glass'
 import { GlassIcon } from '../glass/Icon'

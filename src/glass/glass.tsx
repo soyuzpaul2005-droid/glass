@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { cn } from './util'
 import { Piece, type GlassOptions } from './piece'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useDismiss } from '../dismiss'
 import { useGlass } from '../glass'
