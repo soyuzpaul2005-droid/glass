@@ -214,7 +214,7 @@ function Format() {
     <div className="grid justify-items-center gap-7">
       <p
         className={cn('flex h-16 items-center tracking-[-0.04em] transition-[font-size,font-weight] duration-200', has('big') ? 'text-6xl' : 'text-[40px]', has('bold') ? 'font-bold' : 'font-normal')}
-        style={{ fontStyle: has('italic') ? 'oblique 10deg' : undefined, textDecorationLine: [has('underline') && 'underline', has('strike') && 'line-through'].filter(Boolean).join(' ') || undefined, textDecorationThickness: 3 }}
+        style={{ fontStyle: has('italic') ? 'italic' : undefined, textDecorationLine: [has('underline') && 'underline', has('strike') && 'line-through'].filter(Boolean).join(' ') || undefined, textDecorationThickness: 3 }}
       >
         Glass
       </p>
