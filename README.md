@@ -9,12 +9,12 @@ React components made of real glass, for the web.
   </picture>
 </p>
 
-Glass is a library of 39 components and 60 icons. A WebGL shader follows a ray of light for every pixel, so text and shapes behind a component bend at its edges as they do behind a real lens. Touch one and it rings. Underneath are ordinary buttons, inputs and links, with keyboard support and names for screen readers.
+Glass is a library of 39 components and 60 icons. A WebGL shader follows a ray of light for every pixel, so text and shapes behind a component bend at its edges as they do behind a real lens. Touch one and it sounds like glass. Underneath are ordinary buttons, inputs and links, with keyboard support and names for screen readers.
 
 - **Components:** 12 free and 27 Pro, written in TypeScript
 - **Needs:** React 19 and Tailwind CSS 4, and no other packages
-- **Size:** about 12 kB of gzipped JavaScript for a button and the glass engine, about 38 kB for everything
-- **Browsers:** tested in Chrome, Safari and Firefox
+- **Size:** about 13 kB of gzipped JavaScript for a button and the glass engine, about 43 kB for everything
+- **Browsers:** Chrome, Safari and Firefox
 
 [Components](#components) · [Getting started](#getting-started) · [Icons](#icons) · [Sound](#sound) · [How it works](#how-it-works) · [Make your own](#make-your-own) · [Accessibility](#accessibility) · [Browsers and servers](#browsers-and-servers)
 
@@ -26,7 +26,7 @@ Glass is a library of 39 components and 60 icons. A WebGL shader follows a ray o
 
 ### Some of Pro
 
-<img src=".github/images/pro.webp" width="100%" alt="Nine Pro components: calendar, dial, clock, sidebar, dialog, chart, compare, rating and menu.">
+<img src=".github/images/pro.webp" width="100%" alt="Nine Pro components: calendar, dial, clock, command menu, sidebar, menu, compare, rating and toasts.">
 
 ### Full list
 
@@ -100,7 +100,7 @@ export function Headline() {
   return (
     <GlassSurface className="grid h-96 place-items-center overflow-hidden">
       <h1 data-ink className="text-8xl font-medium">
-        Drag me
+        Hello
       </h1>
       <GlassPane label="Sheet of glass" width={280} height={180} radius={48} />
     </GlassSurface>
@@ -110,7 +110,7 @@ export function Headline() {
 
 ### See every component working
 
-The landing page in this repository has all of them on one page. It needs Node.js 24 or newer.
+The website in this repository shows all of them working, with the icons and pricing on pages of their own. It needs Node.js 24 or newer.
 
 ```sh
 git clone https://github.com/soyuzpaul2005-droid/glass.git
@@ -119,13 +119,13 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. The "Copy command" and "Buy" buttons on the page aren't connected yet, so copy components with the command above.
+Then open http://localhost:3000. The "Copy" and "Get" buttons on the site aren't connected yet, so copy components with the command above.
 
 ## Icons
 
-<img src=".github/images/icons.webp" width="100%" alt="All 60 icons in clear glass over black ink, with a large flask next to them and four small flat versions of it.">
+<img src=".github/images/icons.webp" width="100%" alt="All 60 icons in clear glass over black ink, with a large flask next to them, three smaller ones, and its line version.">
 
-The icons were drawn for this library. Each one is clear glass over black ink, and has a flat version for small sizes and for use inside other glass.
+The icons were drawn for this library. Each one is clear glass over black ink. Glass is too fine to read at small sizes, so each has a second version there: one line of even weight, for menus, buttons and use inside other glass.
 
 ```tsx
 import { GlassIcon, Icon } from './glass/Icon'
@@ -134,23 +134,45 @@ import { GlassIcon, Icon } from './glass/Icon'
 <Icon name="flask" className="size-5" />
 ```
 
-The flat version takes the colour of the text around it. Set the CSS variable `--icon-soft` to change its grey part.
+The line version takes the colour of the text around it.
 
 ## Sound
 
-Glass makes five sounds: `tick`, `tap`, `clink`, `thud` and `ring`. They are worked out in code from the overtones of struck glass, so there are no audio files to load.
+Glass makes five sounds:
 
-Sound is on by default. Browsers keep a page silent until the visitor's first click or key press. Give people a way to turn it off, and their choice is remembered for the next visit:
+| Sound | What it is |
+| :-- | :-- |
+| `tick` | A fingernail on a tumbler |
+| `tap` | The same glass, touched lower and softer |
+| `clink` | Two glasses touching |
+| `thud` | A heavy glass put down on a table |
+| `ring` | A glass bar that rings a note, for instruments |
+
+They are worked out in code, so there are no audio files to load. The tones and how fast they fade follow measurements of real glass being tapped, and every sound comes in five slightly different takes, as no two taps are the same.
+
+Sound is on by default. Browsers keep a page silent until the visitor's first click or key press, and pointing at a control never makes a sound. Give people a way to turn it off:
 
 ```tsx
-import { useSound } from './glass/sound'
+import { useState } from 'react'
+import { isSoundOn, setSound } from './glass/sound'
 import { GlassSwitch } from './glass/Switch'
 
 export function SoundSwitch() {
-  const [on, setOn] = useSound()
-  return <GlassSwitch label="Sound" checked={on} onChange={(event) => setOn(event.target.checked)} />
+  const [on, setOn] = useState(isSoundOn)
+  return (
+    <GlassSwitch
+      label="Sound"
+      checked={on}
+      onChange={(event) => {
+        setSound(event.target.checked)
+        setOn(event.target.checked)
+      }}
+    />
+  )
 }
 ```
+
+The choice lasts until the page is reloaded, so save it yourself if it should be remembered. The player, the sequencer and a chime you click make sound either way.
 
 Your own components can ring too, with `play('ring', { pitch: 0.75, force: 0.8 })` from the same file.
 
@@ -168,7 +190,7 @@ You look straight down at a piece of glass that lies just above the page. For ev
 
 Shadows, reflections and the bright patch where an edge gathers light come from the same shader. Icons work the same way, with their height worked out from an SVG path.
 
-All glass on a page shares one WebGL context, however many components there are. Nothing is drawn while nothing moves, and glass far from the screen gives its memory back. On an Apple M5, the landing page with all 39 components scrolls at 60 frames a second at 1440 × 900 on a 2x screen, with a few dropped frames. Slower machines haven't been measured.
+All glass on a page shares one WebGL context, however many components there are. Nothing is drawn while nothing moves, and glass far from the screen gives its memory back. On a laptop with an RTX 3050 and a 144 Hz screen, moving the mouse over the landing page at 1440 × 900 holds 144 frames a second. The first scroll of a first visit can drop a few frames while the browser prepares its graphics.
 
 ## Make your own
 
@@ -221,11 +243,11 @@ A shape has a centre, a size, a corner `radius`, the width of its curved edge (`
 - Every control is a native element or follows the matching [ARIA pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and works with a keyboard.
 - With `prefers-reduced-motion`, glass moves to its place at once instead of springing there.
 - In high contrast modes the glass and its text keep their own colours, so the text stays readable.
-- An automated [axe](https://github.com/dequelabs/axe-core) scan of the landing page finds no problems.
+- An automated [axe](https://github.com/dequelabs/axe-core) scan of all three pages finds no problems.
 
 ## Browsers and servers
 
-Glass is tested in the current engines of Chrome, Safari and Firefox. Tailwind CSS 4 sets the oldest versions that can work: Chrome 111, Safari 16.4 and Firefox 128. Without WebGL 2, components get a plain, flat look and keep working.
+Glass is made for the current versions of Chrome, Safari and Firefox. Tailwind CSS 4 sets the oldest versions that can work: Chrome 111, Safari 16.4 and Firefox 128. Without WebGL 2, components get a plain, flat look and keep working.
 
 Components can be rendered on the server, and draw their glass once the browser takes over. In Next.js, import them from a file marked `'use client'`.
 
@@ -233,8 +255,8 @@ Components can be rendered on the server, and draw their glass once the browser 
 
 | Command | What it does |
 | :-- | :-- |
-| `npm run dev` | Starts the landing page with live reload |
-| `npm run build` | Checks the types and builds the page into `dist` |
+| `npm run dev` | Starts the website with live reload |
+| `npm run build` | Checks the types and builds the website into `dist` |
 | `npm start` | Serves the build |
 | `npm run typecheck` | Checks the types only |
 
@@ -243,10 +265,17 @@ Set `PORT` to use another port than 3000, and `HOST` to choose the address the s
 ```
 src/glass/       the library: free components, icons, sounds and the glass engine
 src/glass/pro/   the Pro components
-src/site/        the landing page
+src/site/        the website: landing page, icons and pricing
 server/          the Node.js server for development and production
 ```
 
+## Made by
+
+<a href="https://github.com/pradhan-not-found"><img src="https://github.com/pradhan-not-found.png?size=96" width="48" alt="Souradeep"></a>
+<a href="https://github.com/soyuzpaul2005-droid"><img src="https://github.com/soyuzpaul2005-droid.png?size=96" width="48" alt="Soyuz"></a>
+
+[Souradeep](https://github.com/pradhan-not-found) and [Soyuz](https://github.com/soyuzpaul2005-droid)
+
 ## License
 
-[MIT](LICENSE). The landing page is set in [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License.
+[MIT](LICENSE). The website is set in [Geist](https://github.com/vercel/geist-font), under the SIL Open Font License.
